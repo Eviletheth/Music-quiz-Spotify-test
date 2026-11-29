@@ -73,9 +73,9 @@ planner chat.
 - Git for Windows installed at `C:\Program Files\Git`. VS Code signed in to GitHub.
 - GitHub user: Eviletheth. Git name/email set in `C:\Users\daevi\.gitconfig` (2026-10-31):
   Eviletheth / 208350097+Eviletheth@users.noreply.github.com (hidden address, public project).
-- An empty public project was made on github.com by hand (name not yet recorded here).
-  GitHub Pages can't be switched on until the first upload creates a branch. The branch may be
-  called `master` instead of `main` (Git's default) — pick whichever appears in Pages.
+- Project on GitHub: https://github.com/Eviletheth/Music-quiz-Spotify-test (public).
+  Website (GitHub Pages, live 2026-10-31): https://eviletheth.github.io/Music-quiz-Spotify-test/
+  — the game: add `Musikk%20quiz%20host%20console.html`. The plain address needs an index.html.
 - The old test pages stay on the PC but are kept out of GitHub with a `.gitignore` list.
 
 ## The Spotify game (copy of the complete main game, 2026-10-27)
@@ -110,6 +110,28 @@ planner chat.
 - To refresh songs/boards from the main quiz later: re-copy quiz-core.js's built-in pool
   (QUIZ_DEFAULT_POOL_TEXT / QUIZ_DEFAULT_DETAILS_TEXT) and redo the marked changes, or
   diff the files — never edit the main quiz.
+- Bonus round (checked 2026-11-01, same in the main game — renderBonusPanel/bonusRight/
+  bonusWrong identical): host panel shows song + artist + answer line, host-set points
+  (bonusPointsUp/Down), per-team +N / −N, "Nobody got it". NO TV answer screen and NO +A/+S
+  (regular tiles have both: state.reveal + awardExtra; board paintRevealBox). Answer words
+  are buttons (renderAnswerLine → playAnswerMoment, shared with tiles), usable only while the
+  song is paused (updateAnswerJumpState).
+- Answer times: `times:` in the built-in details are positions in OUR mp3s. Spotify versions
+  of different length can shift them (user confirmed 4 wrong, 2026-11-01). Plan: Spotify-only
+  fixes in a new `spotify-times.js`, made with a checker page (board H2). Hook point: the
+  details parser in quiz-core.js (`current.times` per song, quizParseDetails) feeds every
+  clue's timedAnswers; the built-in pool is parsed at load, so the fixes file must load first.
+- Main quiz's lyric finder (`tools\verify-player.html`, read 2026-11-01): sidebar list of
+  words (filter "hide words already stamped"); stage: word pops up big at the claimed moment,
+  bar with window + ticks; Play window, −/+0.5 s nudge (Shift = 5 s), volume, window
+  before/after (default 5/5), Agree / Reject / Unlock / Next / Export / "Write approved to
+  list"; keys Space play, A agree, R reject, N next, ←/→ nudge, ↑/↓ volume. Lyric sheet: timed
+  lines, likely lines marked ("pick"), the current line highlighted, click a line = set moment.
+  Verdicts in localStorage. Lyrics came from LRCLIB (line-level, often ~1–2 s early).
+- Saved lyrics in the main quiz: `tools\.cache\lrc-<Artist>-<Song>.json` (277 files), each
+  a list of [seconds, "line"] pairs, timed to the version LRCLIB matched (not always our mp3).
+  LRCLIB lookup can be asked with a duration → can match Spotify's version. Whether the page
+  can fetch LRCLIB directly (CORS from file:// and github.io) is NOT verified yet (H2c).
 
 - History (main quiz, Sept 2026): Spotify developer playlist API returned 403 even with
   Premium — irrelevant now (no API), but don't go back there. Spotify search links per song
@@ -134,5 +156,8 @@ planner chat.
 - 2026-10-31: GitHub project is PUBLIC (user: unlikely the wrong people find it). Phones: "join
   a team + buzz" first. Copilot keeps helping with the code as before; GitHub only adds save
   points + upload. Workflow: commit before asking for a big change, test, commit, Sync.
+- 2026-11-01: Answer-time checker = its own page that looks like the builder and has the lyric
+  finder's tools (play window, nudge, word pop-up, verdicts, keys) + a lyric sheet that
+  highlights the answer word so a click snaps to it. No automatic lyric/whisper search.
 - 2026-10-26: In the main quiz, clips start from the song's beginning anyway, so the ~0.1 s
   blip before a jump doesn't matter for clips (only the answer moment jumps).
