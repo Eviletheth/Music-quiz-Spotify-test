@@ -177,7 +177,9 @@ function quizSpotifyPlayer(container) {
   function seekNow(at) {
     seekTarget = at;
     lastSeekAt = performance.now();
-    controller.seek(at);
+    // Spotify ignores a jump to 0:00; it has its own "play from the start" for that.
+    if (at < 0.5 && typeof controller.playFromStart === 'function') controller.playFromStart();
+    else controller.seek(at);
   }
 
   function onUpdate(d) {

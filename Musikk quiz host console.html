@@ -998,6 +998,9 @@
     <div class="audio-bar">
       <span class="audio-hint">Volume: Spotify's player cannot be turned up or down from this page. Right-click the speaker icon in Windows, open the volume mixer and move the Firefox slider - it holds for every song.</span>
     </div>
+    <div class="audio-bar">
+      <span class="audio-hint">Not sure you get full songs? Run the sound check on the <a href="index.html" target="_blank" rel="noopener">start page</a>.</span>
+    </div>
     <div class="audio-bar hidden">
       <button type="button" id="musicBtn">Choose quiz folder</button>
       <input type="file" id="musicInput" webkitdirectory directory multiple hidden />
@@ -1206,6 +1209,7 @@
 
   <div class="spotify-box" id="spotifyBox"></div>
 
+  <script src="spotify-times.js"></script>
   <script src="quiz-core.js"></script>
   <script src="spotify-links.js"></script>
   <script src="quiz-spotify.js"></script>
@@ -4482,7 +4486,8 @@
       const sel = state.selected;
       if (!sel || !state.started) {
         cluePanel.classList.add('hidden');
-        endPreview(false);
+        // A bonus song plays its answer moments with no tile open - leave those running.
+        if (quizBonusOpen(state) === null) endPreview(false);
         return;
       }
 
@@ -5272,6 +5277,7 @@
     document.getElementById('bonusPointsUp').addEventListener('click', function () { setBonusPoints(1); });
 
     bonusPlayBtn.addEventListener('click', function () {
+      if (previewActive()) { endPreview(true); return; }
       const audio = audioState();
       const playing = boardPlays() ? audio.playing : !player.paused;
       if (playing) {
@@ -5286,6 +5292,7 @@
     document.getElementById('bonusRestartBtn').addEventListener('click', function () {
       const open = quizBonusOpen(state);
       if (open === null) return;
+      endPreview(false);
       startBonusClip(open);
     });
 

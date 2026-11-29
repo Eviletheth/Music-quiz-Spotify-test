@@ -76,6 +76,9 @@ planner chat.
 - Project on GitHub: https://github.com/Eviletheth/Music-quiz-Spotify-test (public).
   Website (GitHub Pages, live 2026-10-31): https://eviletheth.github.io/Music-quiz-Spotify-test/
   — the game: add `Musikk%20quiz%20host%20console.html`. The plain address needs an index.html.
+- Gotcha (2026-11-29): pressing Commit with an EMPTY message box makes VS Code open a
+  "COMMIT_EDITMSG" tab and wait ("just working") until that tab is filled in, saved and
+  closed. Always type a message (or press ✨) before Commit. Remote is named `Origin`.
 - The old test pages stay on the PC but are kept out of GitHub with a `.gitignore` list.
 
 ## The Spotify game (copy of the complete main game, 2026-10-27)
@@ -87,6 +90,21 @@ planner chat.
   pause, currentTime, events) that plays through Spotify's embed. The game still asks for mp3
   paths; `spotify-links.js` (rows ["Artist - Song", mp3 path, track id]) maps them to Spotify.
   Extra event 'playing' = sound really started at the wanted spot.
+- Spotify ignores `controller.seek(0)` (verified 2026-11-29: position never came back to 0).
+  quiz-spotify.js seekNow uses `controller.playFromStart()` for targets under 0.5 s. The iFrame
+  API also has playFromStart / restart / togglePlay / resume / pause / loadUri.
+- `spotify-times.js` (QUIZ_SPOTIFY_TIMES: {"Artist - Song": {"word": seconds}}) is applied in
+  quiz-core.js's quizParseDetails (quizApplySpotifyTimes) — must load BEFORE quiz-core.js
+  (host console + board do). Verified: moves tile, bonus and builder answer moments.
+- `index.html` = start page (Spotify login link, sound check, "Open the host console", TV
+  steps). Sound check: quizSpotifyPlayer plays the Eiffel 65 row ~4 s; Spotify's reported
+  length ≤ 35 s = previews. Loads spotify-links.js + quiz-spotify.js only (no quiz-core).
+- `README.md` = the GitHub project page text (no lyrics, no private info).
+- Old bug, also in the main quiz: renderClue() called endPreview(false) whenever no tile was
+  open, which killed every bonus answer moment. Fixed here 2026-11-29 (skip while a bonus
+  song is open); the main quiz still has it.
+- Test-browser quirk: Playwright's page.click can time out on these pages ("not stable",
+  the Spotify iframe keeps loading) — click via page.evaluate(() => el.click()) instead.
 - Host console changes: player = quizSpotifyPlayer('spotifyBox') (small fixed player, bottom
   right, host screen only); builderAudio = same player; countdown is held until 'playing'
   (holdCountdownForSound in playClip); "Quiz folder" panel → "Spotify" panel (folder picker,
@@ -117,10 +135,8 @@ planner chat.
   are buttons (renderAnswerLine → playAnswerMoment, shared with tiles), usable only while the
   song is paused (updateAnswerJumpState).
 - Answer times: `times:` in the built-in details are positions in OUR mp3s. Spotify versions
-  of different length can shift them (user confirmed 4 wrong, 2026-11-01). Plan: Spotify-only
-  fixes in a new `spotify-times.js`, made with a checker page (board H2). Hook point: the
-  details parser in quiz-core.js (`current.times` per song, quizParseDetails) feeds every
-  clue's timedAnswers; the built-in pool is parsed at load, so the fixes file must load first.
+  of different length can shift them (user confirmed 4 wrong, 2026-11-01). Spotify-only
+  fixes go in `spotify-times.js` (built 2026-11-29); the checker page (board H2b) will make them.
 - Main quiz's lyric finder (`tools\verify-player.html`, read 2026-11-01): sidebar list of
   words (filter "hide words already stamped"); stage: word pops up big at the claimed moment,
   bar with window + ticks; Play window, −/+0.5 s nudge (Shift = 5 s), volume, window

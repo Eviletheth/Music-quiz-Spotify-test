@@ -1,4 +1,4 @@
-# Spotify board — updated 2026-11-01
+# Spotify board — updated 2026-11-29
 
 ## Objective
 DONE: a Spotify version of the complete quiz (open `Musikk quiz host console.html`).
@@ -6,43 +6,36 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
-- Nothing running. Resumed 2026-11-29 after a 4-week break; nothing changed since 2026-11-02
-  (no new files; GitHub history still has only "First upload" from 2026-10-31).
-  Pick up with: user's answers on track I (who are "other people"? shared or own songs?
-  phones or own quizzes first after the fixes?), H4 (bonus answer screen like regular
-  tiles — right?), F3 (did the website play full songs?). Then start H1 via "Build the next
-  Planned order (2026-11-29): see "Schedule" below — B1 easy batch (agent) → U1 user checks
-  → B2 checker → U2 song fixes → B3 bonus answer screen → U3 live/work → G or I.
-  Unsaved on GitHub: board, notes and planner agent file (all of 2026-11-01's planning) —
-  commit + Sync.
-  Site live: https://eviletheth.github.io/Music-quiz-Spotify-test/ (plain address = 404 until
-  F4; the game is at …/Musikk%20quiz%20host%20console.html).
+- 2026-11-29 B1 easy batch DONE by the build agent (see Schedule). Waiting on the user: test
+  by double-click → commit → Sync → then U1 checks on the website.
+  Next after U1: B2 checker page (build agent) → U2 song fixes → B3 bonus answer screen →
+  U3 live/work → G or I.
+  Still unanswered by the user: track I questions (who are "other people"? shared or own
+  songs? phones or own quizzes first?), H4 (bonus answer screen like regular tiles — right?).
+  Site: https://eviletheth.github.io/Music-quiz-Spotify-test/ (plain address opens the start
+  page once B1 is synced).
 
 ## Schedule (2026-11-29, user has plenty of credit; plan both, then the agent builds)
-Before the agent starts: user commits + Syncs the waiting board/notes/agent changes (save point).
-- [ ] **B1 Easy batch — build agent, one go, all inside this folder** (the "Build the next step"
-  handoff should do ALL of B1, item by item, test each, then stop for the user's checks):
-  1. **F4 start page** `index.html` (details in F4 below). Uses quiz-spotify.js +
-     spotify-links.js for the sound check: play ~5 s of a known song; Spotify reports the song
-     length → ≤ 35 s = "Only 30-second previews", else "Full songs ✓". Must also work by
-     double-click. Link to `Musikk quiz host console.html`.
-  2. **H1 bonus answer-word button** (details in H1). Find the cause first; also check the
-     same buttons on regular tiles and in the builder still jump correctly afterwards.
-  3. **H2a Spotify answer-time fixes file** `spotify-times.js` (details in H2a). Facts: song
-     times are read per song in quiz-core.js's details parser (`current.times` in
-     quizParseDetails, ~line 2504–2525) and handed to every clue from there — apply the fixes
-     right after parsing so tiles, bonus, builder and board all get them. The built-in pool
-     is parsed when quiz-core.js loads, so `spotify-times.js` must load BEFORE quiz-core.js
-     in both the host console and the board. Start it with an example fix commented out.
-  4. **README.md** for the GitHub project page — S. Plain English: what it is, the web
-     address, "you need your own Spotify login (Premium for full songs)", private parties
-     only, how to put the board on a TV. No lyrics, no private info.
-  5. Host console's Spotify panel: one line pointing to the start page's sound check.
-  Agent checks (VS Code browser = not logged in = previews): start page loads with no errors
-  by double-click; sound check says "previews"; Start opens the host console; a bonus song →
-  Pause → answer word jumps to ~3 s before the word and returns; one hand-written fix in
-  spotify-times.js moves that word in a tile and in the builder; old answer buttons on tiles
-  still work. Update the board, then remind the user: test → commit → Sync.
+- [x] Save point before B1: commit "Rest november" (2026-11-29).
+- [x] **B1 Easy batch** — done 2026-11-29, verified in VS Code's browser (not logged in):
+  1. `index.html` start page: login button, sound check, "Open the host console", TV steps.
+     Sound check said "Only 30-second previews" (correct, not logged in), 3 runs in a row OK,
+     no page errors; the button opens the host console.
+  2. H1 bonus answer button FIXED. Cause: renderClue() stopped every answer moment whenever
+     no tile was open — always true in the bonus round (old bug, also in the main quiz).
+     Also: bonus Pause / "Start the song over" now end a running answer moment like tiles.
+     Check passed: bonus Drive By paused at 0:04.7 → "L.A." played 0:10→0:16, lit on the TV
+     board, back to 0:04.7.
+  3. `spotify-times.js` + hook in quiz-core.js (quizApplySpotifyTimes). Test fixes (Roxanne
+     Red 23.1→15, Drive By L.A. 13→20) moved the tile answer, the builder chip and the bonus;
+     other songs untouched; file emptied again (one commented example).
+  4. `README.md` for the GitHub project page.
+  5. Spotify panel line "Not sure you get full songs? Run the sound check on the start page".
+  EXTRA bug found + fixed: Spotify ignores a jump to 0:00, so "Restart clip", "Start the song
+  over" and replaying a used song hung on "Starting on Spotify…" (then "Could not play").
+  quiz-spotify.js now uses Spotify's own "play from the start" for jumps under 0.5 s. Check
+  passed: tile restart back to 0:00 with countdown in step; bonus restart plays.
+  Regression run: fresh tile countdown in step, example round, TV board page — no errors.
 - [ ] **U1 User checks after B1** — F3 + F4 + F5 on the website (Firefox logged in, then a
   private window, then Chrome/Edge); bonus answer button in Firefox. ~15 min.
 - [ ] **B2 Checker page — build agent** — H2b (page) then H2c (lyric sheet; first the LRCLIB
@@ -54,19 +47,15 @@ Before the agent starts: user commits + Syncs the waiting board/notes/agent chan
 - [ ] Then: phones (G) or own quizzes (I) — user decides.
 Note: "main code" = this folder's game (host console, board, quiz-core.js). The bonus flaws
 (H1, H4) also exist in the main quiz (`Music quiz random`) — fixing them THERE must be done
-from that folder's own VS Code window and planner, never from here.
+from that folder's own VS Code window and planner, never from here. H1's fix for the main quiz
+(one line): in renderClue(), the first `endPreview(false)` (when no tile is open) must only
+run when no bonus song is open — `if (quizBonusOpen(state) === null) endPreview(false);`.
 
 ## Next up — H: quiz-night fixes (do first; they show up while playing)
-- [ ] H1 BUG: in the bonus round, clicking an answer word plays on from where the song was
-  paused instead of jumping to the word (user, 2026-11-01) — S. Find out first whether the
-  main game does the same (then it's old) or only the Spotify copy (then it's Spotify's jump).
-  Check: bonus song → Pause → click the answer word → hear the word ~3 s in, then it stops
-  and goes back to where you paused.
+- [x] H1 BUG: bonus answer word played on instead of jumping — FIXED 2026-11-29 (B1).
 - [ ] H2 "Check answer times" page — looks like the builder, works like the main quiz's lyric
   finder (user, 2026-11-01). Spotify-only fixes; our mp3 times stay. Split in three:
-  - [ ] H2a Fix list the game reads — S. New `spotify-times.js` (song + word + new second);
-    host console, TV board reveals and builder use it before the old times. Check: write one
-    fix by hand (Your Song) → in the game its answer word plays the new moment.
+  - [x] H2a Fix list the game reads — DONE 2026-11-29 (B1): `spotify-times.js`.
   - [ ] H2b The checker page — M. Opened from a "Check answer times" button in the host
     console (and by double-click). Left: songs grouped by category like the builder, with
     search + "Only songs to check" (the 4 reported + the 13 length-differs) + "Hide ticked".
@@ -101,7 +90,7 @@ from that folder's own VS Code window and planner, never from here.
 - [ ] F3 Full-song check on the website — S, user only. Firefox, logged in to Spotify, open
   …/Musikk%20quiz%20host%20console.html, open a tile. Check: full song (no "Preview" tag in
   the corner player), countdown in step, "Open board window" opens the TV board.
-- [ ] F4 Start page (index.html) so the plain address works — S–M. Shows: what it is; step 1
+- [ ] F4 Start page (index.html) — BUILT 2026-11-29 (B1); user check on the website left (U1):
   "Log in to Spotify" (button opens open.spotify.com in a new tab, Premium = full songs);
   step 2 "Sound check" (plays a few seconds, then says "Full songs ✓" or "Only 30-second
   previews — log in, then reload"); step 3 "Start the quiz" (opens the host console) + how to

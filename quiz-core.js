@@ -2554,7 +2554,28 @@ function quizParseDetails(text) {
     song.fun = split.fun;
   });
 
+  quizApplySpotifyTimes(songs);
   return songs;
+}
+
+/* Spotify copy: answer moments re-timed for Spotify's version of a song
+   (QUIZ_SPOTIFY_TIMES in spotify-times.js). They replace the mp3 times, so
+   tiles, the bonus round, the builder and the board's reveals all follow. */
+function quizApplySpotifyTimes(songs) {
+  const fixes = typeof QUIZ_SPOTIFY_TIMES !== 'undefined' ? QUIZ_SPOTIFY_TIMES : null;
+  if (!fixes) return;
+  Object.keys(fixes).forEach(function (name) {
+    const song = songs[quizDetailKey(name)];
+    if (!song) return;
+    const words = fixes[name] || {};
+    Object.keys(words).forEach(function (word) {
+      const at = Number(words[word]);
+      if (!isFinite(at) || at < 0) return;
+      const same = song.times.filter(function (time) { return quizDetailKey(time.text) === quizDetailKey(word); });
+      if (same.length) same.forEach(function (time) { time.after = at; });
+      else song.times.push({ text: word, after: at });
+    });
+  });
 }
 
 /* Decorates an already parsed pool with its details. A line in the list always
