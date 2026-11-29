@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<!-- Spotify copy: checks answer moments against Spotify's version of each song.
+     Plays a window around the moment, pops the word up when it is meant to be
+     sung, and lets the host move it. Lyrics are looked up live at lrclib.net and
+     never stored. Fixes are kept in this browser until copied into
+     spotify-times.js. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Check answer times - Musikk Quiz (Spotify)</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #141c33;
+    --panel-2: #1b2547;
+    --edge: #2f3d68;
+    --gold: #f7c948;
+    --green: #35c07a;
+    --red: #e0574f;
+    --amber: #f08a3c;
+    --ink: #f2f5ff;
+    --soft: #9aa8cd;
+    --key: #6ea8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 "Segoe UI", Arial, Helvetica, sans-serif;
+    display: grid; grid-template-columns: 360px 1fr; height: 100vh;
+  }
+  button, select, input, textarea { font: inherit; color: var(--ink); }
+  button {
+    background: var(--panel-2); border: 1px solid var(--edge); border-radius: 8px;
+    padding: 7px 13px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--key); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.ok { border-color: #2c7a4e; }
+  button.ok:hover:not(:disabled) { background: #173826; }
+  button.unsure { border-color: #8a5a1c; }
+  button.unsure:hover:not(:disabled) { background: #3a2812; }
+  button.big { background: #2b4fd8; border-color: #2b4fd8; font-weight: 600; }
+  button.now { background: var(--gold); border-color: var(--gold); color: #1a1a1a; font-weight: 700; }
+  kbd {
+    background: var(--panel-2); border: 1px solid var(--edge); border-bottom-width: 2px;
+    border-radius: 4px; padding: 0 5px; font-size: 12px; font-family: inherit;
+  }
+
+  /* ---------- song list ---------- */
+  #side { background: var(--panel); border-right: 1px solid var(--edge); display: flex; flex-direction: column; min-height: 0; }
+  #side header { padding: 14px 16px 10px; border-bottom: 1px solid var(--edge); }
+  #side h1 { margin: 0 0 2px; font-size: 1.1rem; color: var(--gold); }
+  #count { color: var(--soft); font-size: 0.85rem; }
+  #search {
+    width: 100%; margin-top: 10px; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid var(--edge); background: var(--bg);
+  }
+  .filter { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: var(--soft); font-size: 0.88rem; cursor: pointer; }
+  .filter input { accent-color: var(--key); }
+  #list { overflow-y: auto; flex: 1; padding-bottom: 20px; }
+  details.cat > summary {
+    padding: 8px 16px; cursor: pointer; color: var(--soft); font-size: 0.8rem;
+    letter-spacing: 0.08em; text-transform: uppercase; border-top: 1px solid var(--edge);
+  }
+  .song { padding: 6px 16px 8px 22px; }
+  .song .name { font-size: 0.9rem; }
+  .song .name .by { color: var(--soft); }
+  .flag { font-size: 0.72rem; padding: 1px 6px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+  .flag.reported { background: rgba(224, 87, 79, 0.2); color: #ff9b94; }
+  .flag.length { background: rgba(240, 138, 60, 0.18); color: #ffbf8a; }
+  .words { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .word {
+    font-size: 0.82rem; padding: 2px 8px; border-radius: 999px; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--edge);
+  }
+  .word:hover { border-color: var(--key); }
+  .word.active { border-color: var(--gold); background: #2a2a12; }
+  .word .mark { margin-left: 4px; }
+  .word.ok .mark { color: var(--green); }
+  .word.unsure .mark { color: var(--amber); }
+  .word.moved::before { content: "\25CF "; color: var(--key); }
+  #empty { padding: 16px; color: var(--soft); font-size: 0.9rem; }
+
+  /* ---------- stage ---------- */
+  #stage { overflow-y: auto; padding: 22px 30px 140px; }
+  #meta { color: var(--soft); font-size: 0.85rem; min-height: 1.2em; }
+  #title { font-size: 1.5rem; margin: 2px 0 14px; }
+  #warn {
+    display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 8px;
+    background: #2b2113; border: 1px solid #6b4f16; color: #f0c674; font-size: 0.9rem;
+  }
+  #warn.show { display: block; }
+  #screen {
+    height: 170px; border-radius: 14px; background: var(--panel); border: 1px solid var(--edge);
+    display: grid; place-items: center; position: relative; overflow: hidden;
+  }
+  #screen.playing { border-color: var(--key); }
+  #word {
+    font-size: 54px; font-weight: 700; color: var(--gold); opacity: 0; transform: scale(0.9);
+    transition: opacity 0.1s, transform 0.1s; text-align: center; padding: 0 20px;
+  }
+  #word.show { opacity: 1; transform: scale(1); }
+  #screenNote { position: absolute; bottom: 10px; color: var(--soft); font-size: 0.85rem; }
+  #bar {
+    position: relative; height: 30px; margin: 16px 0 4px; background: var(--panel);
+    border: 1px solid var(--edge); border-radius: 6px;
+  }
+  #played { position: absolute; inset: 0 auto 0 0; width: 0; background: #1f3350; border-radius: 5px 0 0 5px; }
+  #moment { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--gold); left: 50%; }
+  #moment::after {
+    content: "word"; position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--gold);
+  }
+  .times { display: flex; justify-content: space-between; color: var(--soft); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  #pos { color: var(--key); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  .spacer { flex: 1; }
+  .win { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 0.85rem; }
+  .win input {
+    width: 54px; padding: 5px 4px; text-align: center; border-radius: 6px;
+    border: 1px solid var(--edge); background: var(--bg);
+  }
+  #info { margin-top: 14px; color: var(--soft); font-size: 0.9rem; }
+  #info strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+  #info .moved { color: var(--key); }
+  .keys { margin-top: 10px; color: var(--soft); font-size: 0.8rem; }
+
+  /* ---------- lyric sheet ---------- */
+  #lyricsBox { margin-top: 20px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); }
+  #lyricsHead {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 9px 14px;
+    border-bottom: 1px solid var(--edge); color: var(--soft); font-size: 0.85rem;
+  }
+  #lyricsHead select { background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; padding: 3px 6px; }
+  #lyrics { max-height: 320px; overflow-y: auto; position: relative; }
+  .line {
+    display: flex; gap: 12px; padding: 4px 14px; cursor: pointer; border-left: 3px solid transparent;
+  }
+  .line:hover { background: #1c2547; }
+  .line.has { border-left-color: var(--amber); }
+  .line.chosen { background: #22305c; border-left-color: var(--gold); }
+  .line.sung { background: #1a3a5c; }
+  .line .lt { color: var(--soft); font-size: 0.78rem; min-width: 52px; flex: none; font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .line mark {
+    background: var(--gold); color: #1a1a1a; border-radius: 4px; padding: 0 3px; cursor: pointer; font-weight: 600;
+  }
+  .line mark:hover { outline: 2px solid #fff; }
+  #lyricsNote { padding: 12px 14px; color: var(--soft); font-size: 0.88rem; }
+
+  /* ---------- fixes ---------- */
+  #fixesBox { margin-top: 20px; border-top: 1px solid var(--edge); padding-top: 14px; }
+  #fixesCount { color: var(--soft); }
+  #out {
+    display: none; width: 100%; height: 190px; margin-top: 10px; padding: 10px; border-radius: 8px;
+    border: 1px solid var(--edge); background: var(--panel); font-family: Consolas, monospace; font-size: 0.85rem;
+  }
+  #out.show { display: block; }
+
+  /* ---------- Spotify player ---------- */
+  #spotifyBox {
+    position: fixed; right: 12px; bottom: 12px; width: 320px; z-index: 50;
+    border-radius: 12px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+  }
+  #spotifyBox iframe { display: block; border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<aside id="side">
+  <header>
+    <h1>Check answer times</h1>
+    <div id="count"></div>
+    <input type="search" id="search" placeholder="Search song or artist" />
+    <label class="filter"><input type="checkbox" id="onlyCheck" checked /> Only songs to check</label>
+    <label class="filter"><input type="checkbox" id="hideOk" /> Hide words marked right</label>
+  </header>
+  <div id="list"></div>
+</aside>
+
+<main id="stage">
+  <div id="meta"></div>
+  <div id="title">Pick an answer word on the left</div>
+  <div id="warn"></div>
+
+  <div id="screen"><div id="word"></div><div id="screenNote"></div></div>
+  <div id="bar"><div id="played"></div><div id="moment"></div></div>
+  <div class="times"><span id="tFrom"></span><span id="pos"></span><span id="tTo"></span></div>
+
+  <div class="row">
+    <button type="button" class="big" id="playBtn">&#9654; Play the moment</button>
+    <button type="button" id="backBtn" title="Move the moment earlier">&#9664; &minus;0.5 s</button>
+    <button type="button" id="fwdBtn" title="Move the moment later">+0.5 s &#9654;</button>
+    <button type="button" class="now" id="nowBtn" title="Tap while it plays, the moment you hear the word">Now!</button>
+    <span class="win">Play
+      <input type="number" id="winBefore" min="1" max="20" step="0.5" /> s before,
+      <input type="number" id="winAfter" min="1" max="20" step="0.5" /> s after
+    </span>
+    <span class="spacer"></span>
+    <button type="button" class="ok" id="okBtn">Looks right</button>
+    <button type="button" class="unsure" id="unsureBtn">Not sure</button>
+    <button type="button" id="nextBtn">Next</button>
+  </div>
+
+  <div id="info"></div>
+  <div class="row">
+    <button type="button" id="resetBtn">Back to the mp3 time</button>
+    <button type="button" id="moveAllBtn"></button>
+  </div>
+  <div class="keys">
+    <kbd>Space</kbd> play &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> move 0.5 s (<kbd>Shift</kbd> = 5 s) &nbsp;
+    <kbd>Enter</kbd> Now! &nbsp; <kbd>A</kbd> looks right &nbsp; <kbd>R</kbd> not sure &nbsp; <kbd>N</kbd> next
+  </div>
+
+  <section id="lyricsBox">
+    <div id="lyricsHead"><span id="lyricsStatus">Lyrics</span></div>
+    <div id="lyrics"></div>
+  </section>
+
+  <section id="fixesBox">
+    <span id="fixesCount"></span>
+    <button type="button" id="copyBtn">Copy fixes</button>
+    <div class="keys">The fixes are kept in this browser. "Copy fixes" gives the whole new <code>spotify-times.js</code>: paste it to Copilot (or over that file), then commit and Sync.</div>
+    <textarea id="out" readonly spellcheck="false"></textarea>
+  </section>
+</main>
+
+<div id="spotifyBox"></div>
+
+<script src="spotify-times.js"></script>
+<script src="quiz-core.js"></script>
+<script src="spotify-links.js"></script>
+<script src="quiz-spotify.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const STORE = 'musikkQuizSpotify_timeChecks';
+  const WINDOW_STORE = 'musikkQuizSpotify_checkWindow';
+  const PREVIEW_MAX_SECONDS = 35;
+  const LYRICS_API = 'https://lrclib.net/api/search';
+
+  // Songs whose Spotify version is known or suspected to put words elsewhere than our mp3.
+  const REPORTED = ['Elton John - Your Song', 'Kenny Loggins - Footloose',
+    "Billy Joel - We Didn't Start the Fire", 'Shakira, Burna Boy - Dai Dai'];
+  const LENGTH_DIFFERS = ['Childish Gambino - This Is America', 'Future - Showed Up',
+    'Jet - Are You Gonna Be My Girl', 'Stealers Wheel - Stuck in the Middle with You',
+    'Lynyrd Skynyrd - Free Bird', 'Pink Floyd - Wish You Were Here', 'Timmy Trumpet & Savage - Freaks',
+    'Boney M. - Rasputin', 'Barry Manilow - Copacabana', 'Irving Berlin - Anything You Can Do',
+    'The Rolling Stones - Start Me Up', 'Elton John - Candle in the Wind', 'Dexys - Come On Eileen'];
+  const reported = REPORTED.map(quizDetailKey);
+  const lengthDiffers = LENGTH_DIFFERS.map(quizDetailKey);
+
+  const $ = function (id) { return document.getElementById(id); };
+  const el = {
+    list: $('list'), count: $('count'), search: $('search'), onlyCheck: $('onlyCheck'), hideOk: $('hideOk'),
+    meta: $('meta'), title: $('title'), warn: $('warn'), screen: $('screen'), word: $('word'),
+    screenNote: $('screenNote'), played: $('played'), moment: $('moment'), tFrom: $('tFrom'),
+    pos: $('pos'), tTo: $('tTo'), info: $('info'), resetBtn: $('resetBtn'), moveAllBtn: $('moveAllBtn'),
+    winBefore: $('winBefore'), winAfter: $('winAfter'), lyricsStatus: $('lyricsStatus'),
+    lyricsHead: $('lyricsHead'), lyrics: $('lyrics'), fixesCount: $('fixesCount'), out: $('out')
+  };
+
+  /* ---------- the songs and their answer words ---------- */
+
+  const details = quizParseDetails(QUIZ_DEFAULT_DETAILS_TEXT);
+  const songs = {};   // song key -> { key, name, artist, title, audio, words: { word key -> {text, mp3, file} } }
+  Object.keys(details).forEach(function (key) {
+    const d = details[key];
+    const cut = d.name.indexOf(' - ');
+    const song = {
+      key: key, name: d.name, artist: d.name.slice(0, cut), title: d.name.slice(cut + 3),
+      audio: d.audio, words: {}, spotifyLength: null, categories: []
+    };
+    d.times.forEach(function (time) {
+      song.words[quizDetailKey(time.text)] = {
+        text: time.text, file: time.after, mp3: time.mp3 === undefined ? time.after : time.mp3
+      };
+    });
+    songs[key] = song;
+  });
+
+  // Category groups, like the builder: each lists its songs with the words that clue asks for.
+  const groups = [];
+  function addGroup(name, clues) {
+    const rows = [];
+    clues.forEach(function (clue) {
+      const song = songs[quizDetailKey(clue.artist + ' - ' + clue.song)];
+      if (!song) return;
+      const texts = (clue.timedAnswers || []).concat(clue.titleTimed || []).map(function (t) { return t.text; });
+      const words = [];
+      texts.forEach(function (text) {
+        const wkey = quizDetailKey(text);
+        if (song.words[wkey] && words.indexOf(wkey) === -1) words.push(wkey);
+      });
+      if (!words.length) return;
+      if (song.categories.indexOf(name) === -1) song.categories.push(name);
+      rows.push({ song: song, words: words });
+    });
+    if (rows.length) groups.push({ name: name, rows: rows });
+  }
+  QUIZ_DEFAULT_POOL.categories.forEach(function (cat) { addGroup(cat.name, cat.clues); });
+  addGroup('Bonus round', QUIZ_DEFAULT_POOL.bonus || []);
+
+  function idOf(song, wkey) { return song.key + '|' + wkey; }
+  function toCheck(song) { return reported.indexOf(song.key) !== -1 || lengthDiffers.indexOf(song.key) !== -1; }
+
+  /* ---------- what the host has decided, kept in this browser ---------- */
+
+  let saved = { fixes: {}, verdicts: {} };
+  try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(STORE)) || {}); } catch (err) { /* fresh start */ }
+  function persist() { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (err) { /* ignore */ } }
+
+  function timeOf(song, wkey) {
+    const fix = saved.fixes[idOf(song, wkey)];
+    return typeof fix === 'number' ? fix : song.words[wkey].file;
+  }
+
+  function setTime(seconds) {
+    if (!current) return;
+    const word = current.song.words[current.wkey];
+    const at = Math.max(0, Math.round(seconds * 10) / 10);
+    const id = idOf(current.song, current.wkey);
+    if (Math.abs(at - word.file) < 0.05) delete saved.fixes[id];
+    else saved.fixes[id] = at;
+    persist();
+    renderStage();
+    refreshList();
+    renderFixes();
+    markLyrics();
+  }
+
+  /* ---------- the list ---------- */
+
+  let current = null;   // { song, wkey }
+
+  function buildList() {
+    const query = quizDetailKey(el.search.value || '');
+    const only = el.onlyCheck.checked;
+    const hideOk = el.hideOk.checked;
+    el.list.innerHTML = '';
+    let shown = 0;
+    const seen = {};
+
+    groups.forEach(function (group) {
+      const box = document.createElement('details');
+      box.className = 'cat';
+      box.open = true;
+      const head = document.createElement('summary');
+      box.appendChild(head);
+      let inGroup = 0;
+
+      group.rows.forEach(function (row) {
+        const song = row.song;
+        if (only && !toCheck(song)) return;
+        if (query && quizDetailKey(song.name).indexOf(query) === -1) return;
+        const words = row.words.filter(function (wkey) {
+          return !(hideOk && saved.verdicts[idOf(song, wkey)] === 'ok');
+        });
+        if (!words.length) return;
+
+        const div = document.createElement('div');
+        div.className = 'song';
+        const name = document.createElement('div');
+        name.className = 'name';
+        name.innerHTML = '<span></span> <span class="by"></span>';
+        name.children[0].textContent = song.title;
+        name.children[1].textContent = '\u2013 ' + song.artist;
+        if (reported.indexOf(song.key) !== -1) name.insertAdjacentHTML('beforeend', '<span class="flag reported">reported wrong</span>');
+        else if (lengthDiffers.indexOf(song.key) !== -1) name.insertAdjacentHTML('beforeend', '<span class="flag length">different length on Spotify</span>');
+        div.appendChild(name);
+
+        const chips = document.createElement('div');
+        chips.className = 'words';
+        words.forEach(function (wkey) {
+          const chip = document.createElement('span');
+          chip.className = 'word';
+          chip.dataset.id = idOf(song, wkey);
+          chip.addEventListener('click', function () { select(song, wkey); });
+          chips.appendChild(chip);
+          if (!seen[chip.dataset.id]) { seen[chip.dataset.id] = true; shown++; }
+        });
+        div.appendChild(chips);
+        box.appendChild(div);
+        inGroup++;
+      });
+
+      if (!inGroup) return;
+      head.textContent = group.name + ' (' + inGroup + ')';
+      el.list.appendChild(box);
+    });
+
+    if (!shown) {
+      el.list.innerHTML = '<div id="empty">Nothing to show. Untick "Only songs to check" or clear the search.</div>';
+    }
+    el.count.textContent = shown + ' answer word' + (shown === 1 ? '' : 's') + ' listed';
+    refreshList();
+  }
+
+  function refreshList() {
+    el.list.querySelectorAll('.word').forEach(function (chip) {
+      const parts = chip.dataset.id.split('|');
+      const song = songs[parts[0]];
+      const word = song.words[parts[1]];
+      const verdict = saved.verdicts[chip.dataset.id];
+      const moved = typeof saved.fixes[chip.dataset.id] === 'number' ||
+        Math.abs(word.file - word.mp3) >= 0.05;
+      chip.className = 'word' + (verdict ? ' ' + verdict : '') + (moved ? ' moved' : '') +
+        (current && idOf(current.song, current.wkey) === chip.dataset.id ? ' active' : '');
+      chip.textContent = word.text + ' ' + fmt(timeOf(song, parts[1]));
+      const mark = document.createElement('span');
+      mark.className = 'mark';
+      mark.textContent = verdict === 'ok' ? '\u2713' : (verdict === 'unsure' ? '?' : '');
+      chip.appendChild(mark);
+    });
+  }
+
+  function visibleIds() {
+    const ids = [];
+    el.list.querySelectorAll('.word').forEach(function (chip) {
+      if (ids.indexOf(chip.dataset.id) === -1) ids.push(chip.dataset.id);
+    });
+    return ids;
+  }
+
+  function next() {
+    const ids = visibleIds();
+    if (!ids.length) return;
+    const at = current ? ids.indexOf(idOf(current.song, current.wkey)) : -1;
+    const id = ids[(at + 1) % ids.length];
+    const parts = id.split('|');
+    select(songs[parts[0]], parts[1]);
+  }
+
+  function select(song, wkey) {
+    stop();
+    const changedSong = !current || current.song !== song;
+    current = { song: song, wkey: wkey };
+    warn('');
+    if (player.getAttribute('src') !== song.audio && quizSpotifyIdFor(song.audio)) player.src = song.audio;
+    renderStage();
+    refreshList();
+    const chip = el.list.querySelector('.word.active');
+    if (chip) chip.scrollIntoView({ block: 'nearest' });
+    if (changedSong) loadLyrics(song); else markLyrics();
+  }
+
+  /* ---------- the stage ---------- */
+
+  let before = 3;
+  let after = 4;
+
+  function fmt(seconds) {
+    if (typeof seconds !== 'number' || !isFinite(seconds)) return '';
+    const m = Math.floor(seconds / 60);
+    const s = seconds - m * 60;
+    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+  }
+
+  function signed(delta) { return (delta >= 0 ? '+' : '\u2212') + Math.abs(delta).toFixed(1) + ' s'; }
+
+  function warn(text) {
+    el.warn.textContent = text;
+    el.warn.classList.toggle('show', !!text);
+  }
+
+  function renderStage() {
+    if (!current) return;
+    const song = current.song;
+    const word = song.words[current.wkey];
+    const t = timeOf(song, current.wkey);
+    const from = Math.max(0, t - before);
+    const to = t + after;
+
+    let flag = '';
+    if (reported.indexOf(song.key) !== -1) flag = ' \u00b7 reported wrong';
+    else if (lengthDiffers.indexOf(song.key) !== -1) flag = ' \u00b7 different length on Spotify';
+    el.meta.textContent = song.categories.join(', ') + flag;
+    el.title.textContent = song.artist + ' \u2013 ' + song.title;
+    el.word.textContent = word.text;
+    if (!playing) el.word.classList.remove('show');
+    el.tFrom.textContent = fmt(from);
+    el.tTo.textContent = fmt(to);
+    el.moment.style.left = ((t - from) / (to - from) * 100) + '%';
+
+    const moved = t - word.mp3;
+    const verdict = saved.verdicts[idOf(song, current.wkey)];
+    el.info.innerHTML = 'Answer moment <strong>' + fmt(t) + '</strong> \u00b7 mp3 time ' + fmt(word.mp3) +
+      (Math.abs(moved) >= 0.05 ? ' \u00b7 <span class="moved">moved ' + signed(moved) + '</span>' : ' \u00b7 not moved') +
+      (song.spotifyLength ? ' \u00b7 Spotify song ' + fmt(song.spotifyLength).replace(/\.\d$/, '') : '') +
+      (verdict === 'ok' ? ' \u00b7 <span style="color:var(--green)">marked right</span>' : '') +
+      (verdict === 'unsure' ? ' \u00b7 <span style="color:var(--amber)">not sure</span>' : '');
+
+    el.resetBtn.disabled = Math.abs(t - word.mp3) < 0.05;
+    const others = Object.keys(song.words).filter(function (k) { return k !== current.wkey; });
+    el.moveAllBtn.disabled = !others.length || Math.abs(moved) < 0.05;
+    el.moveAllBtn.textContent = others.length
+      ? 'Move this song\u2019s other ' + (others.length === 1 ? 'word' : others.length + ' words') +
+        ' by ' + signed(moved)
+      : 'No other words in this song';
+  }
+
+  /* ---------- playing ---------- */
+
+  const player = quizSpotifyPlayer('spotifyBox');
+  let playing = null;   // { from, to, started }
+  let frame = 0;
+
+  function playRange(from, to) {
+    if (!current) return;
+    const song = current.song;
+    if (!quizSpotifyIdFor(song.audio)) {
+      warn('This song has no Spotify link, so it cannot be checked here.');
+      return;
+    }
+    stop();
+    warn('');
+    playing = { from: Math.max(0, from), to: to, started: false };
+    if (player.getAttribute('src') !== song.audio) player.src = song.audio;
+    player.currentTime = playing.from;
+    player.play().catch(function () { /* the error listener explains it */ });
+    el.word.classList.remove('show');
+    el.screen.classList.add('playing');
+    el.screenNote.textContent = 'Starting on Spotify\u2026';
+    track();
+  }
+
+  function playMoment() {
+    if (!current) return;
+    const t = timeOf(current.song, current.wkey);
+    playRange(t - before, t + after);
+  }
+
+  function track() {
+    clearInterval(frame);
+    frame = setInterval(function step() {
+      if (!playing || !current) { clearInterval(frame); return; }
+      if (!playing.started) return;
+      const now = player.currentTime;
+      const t = timeOf(current.song, current.wkey);
+      const from = Math.max(0, t - before);
+      const to = t + after;
+      el.pos.textContent = fmt(now);
+      el.played.style.width = Math.min(100, Math.max(0, (now - from) / (to - from) * 100)) + '%';
+      el.word.classList.toggle('show', now >= t);
+      followLyrics(now);
+      if (now >= playing.to) stop();
+    }, 50);
+  }
+
+  function stop() {
+    clearInterval(frame);
+    if (playing) player.pause();
+    playing = null;
+    el.screen.classList.remove('playing');
+    el.screenNote.textContent = '';
+    followLyrics(null);
+  }
+
+  player.addEventListener('playing', function () {
+    if (!playing) return;
+    playing.started = true;
+    el.screenNote.textContent = '';
+  });
+
+  player.addEventListener('error', function () {
+    if (!playing) return;
+    stop();
+    warn('Spotify did not start. Press play in the small player at the bottom right once, then try again.');
+  });
+
+  player.addEventListener('durationchange', function () {
+    if (!current) return;
+    const seconds = player.duration;
+    if (!isFinite(seconds)) return;
+    if (seconds <= PREVIEW_MAX_SECONDS) {
+      warn('Spotify only gives 30-second previews here. Log in at open.spotify.com in this browser, then reload this page.');
+      return;
+    }
+    if (current.song.spotifyLength !== seconds) {
+      current.song.spotifyLength = seconds;
+      renderStage();
+      pickLyrics(current.song);
+    }
+  });
+
+  function nudge(delta) {
+    if (!current) return;
+    setTime(timeOf(current.song, current.wkey) + delta);
+  }
+
+  function now() {
+    if (!current) return;
+    if (!playing || !playing.started) {
+      warn('Press play first, then tap Now! the moment you hear the word.');
+      return;
+    }
+    setTime(player.currentTime);
+    el.word.classList.add('show');
+  }
+
+  function judge(verdict) {
+    if (!current) return;
+    saved.verdicts[idOf(current.song, current.wkey)] = verdict;
+    persist();
+    stop();
+    renderStage();
+    refreshList();
+    next();
+    // "Hide words marked right" may have hidden the one just judged.
+    if (el.hideOk.checked) buildList();
+  }
+
+  function moveAll() {
+    if (!current) return;
+    const song = current.song;
+    const moved = timeOf(song, current.wkey) - song.words[current.wkey].mp3;
+    Object.keys(song.words).forEach(function (wkey) {
+      if (wkey === current.wkey) return;
+      const word = song.words[wkey];
+      const at = Math.max(0, Math.round((word.mp3 + moved) * 10) / 10);
+      const id = idOf(song, wkey);
+      if (Math.abs(at - word.file) < 0.05) delete saved.fixes[id];
+      else saved.fixes[id] = at;
+    });
+    persist();
+    renderStage();
+    refreshList();
+    renderFixes();
+  }
+
+  /* ---------- lyric sheet (looked up live, never stored) ---------- */
+
+  const lyricsFor = {};   // song key -> { state, versions: [{ length, album, lines }], chosen }
+
+  function normal(text) {
+    return String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function parseSynced(text) {
+    const lines = [];
+    String(text || '').split('\n').forEach(function (row) {
+      const m = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/.exec(row.trim());
+      if (!m) return;
+      lines.push([Number(m[1]) * 60 + Number(m[2]), m[3]]);
+    });
+    return lines;
+  }
+
+  function mainArtist(artist) {
+    return artist.split(/\s+(?:feat\.?|ft\.?|featuring|&|x)\s+|,/i)[0].trim();
+  }
+
+  function plainTitle(title) {
+    return title.replace(/\s*[\(\[].*?[\)\]]/g, '').trim();
+  }
+
+  async function search(params) {
+    const response = await fetch(LYRICS_API + '?' + new URLSearchParams(params).toString());
+    if (!response.ok) throw new Error('lyrics service said ' + response.status);
+    return response.json();
+  }
+
+  async function loadLyrics(song) {
+    if (lyricsFor[song.key] && lyricsFor[song.key].state !== 'error') { pickLyrics(song); return; }
+    lyricsFor[song.key] = { state: 'loading', versions: [], chosen: 0 };
+    renderLyrics();
+    try {
+      let found = await search({ track_name: song.title, artist_name: song.artist });
+      let synced = found.filter(function (r) { return r.syncedLyrics; });
+      if (!synced.length) {
+        found = await search({ q: mainArtist(song.artist) + ' ' + plainTitle(song.title) });
+        synced = found.filter(function (r) { return r.syncedLyrics; });
+      }
+      const versions = [];
+      synced.forEach(function (r) {
+        const length = Math.round(r.duration || 0);
+        if (versions.some(function (v) { return Math.abs(v.length - length) <= 1; })) return;
+        versions.push({ length: length, album: r.albumName || '', lines: parseSynced(r.syncedLyrics) });
+      });
+      lyricsFor[song.key] = { state: versions.length ? 'ok' : 'none', versions: versions, chosen: 0 };
+    } catch (err) {
+      lyricsFor[song.key] = { state: 'error', versions: [], chosen: 0, message: err.message };
+    }
+    pickLyrics(song);
+  }
+
+  // The version whose length matches Spotify's song has line times that fit Spotify.
+  function pickLyrics(song) {
+    const entry = lyricsFor[song.key];
+    if (entry && entry.state === 'ok' && song.spotifyLength && !entry.pickedByHand) {
+      let best = 0;
+      entry.versions.forEach(function (v, i) {
+        if (Math.abs(v.length - song.spotifyLength) < Math.abs(entry.versions[best].length - song.spotifyLength)) best = i;
+      });
+      entry.chosen = best;
+    }
+    if (current && current.song === song) renderLyrics();
+  }
+
+  function renderLyrics() {
+    el.lyrics.innerHTML = '';
+    el.lyricsHead.querySelectorAll('select').forEach(function (s) { s.remove(); });
+    if (!current) return;
+    const song = current.song;
+    const entry = lyricsFor[song.key];
+    const note = document.createElement('div');
+    note.id = 'lyricsNote';
+
+    if (!entry || entry.state === 'loading') {
+      el.lyricsStatus.textContent = 'Lyrics';
+      note.textContent = 'Looking up the lyrics\u2026';
+      el.lyrics.appendChild(note);
+      return;
+    }
+    if (entry.state === 'error') {
+      el.lyricsStatus.textContent = 'Lyrics';
+      note.textContent = 'Could not reach the lyrics service (' + entry.message + '). Use the buttons above to find the word by ear.';
+      el.lyrics.appendChild(note);
+      return;
+    }
+    if (entry.state === 'none') {
+      el.lyricsStatus.textContent = 'Lyrics';
+      note.textContent = 'No timed lyrics found for this song. Use the buttons above to find the word by ear.';
+      el.lyrics.appendChild(note);
+      return;
+    }
+
+    const version = entry.versions[entry.chosen];
+    const mismatch = song.spotifyLength && Math.abs(version.length - song.spotifyLength) > 3;
+    el.lyricsStatus.textContent = 'Lyrics from lrclib.net, looked up live \u00b7 click a line to hear it, click a marked word to set the moment' +
+      (mismatch ? ' \u00b7 this version is ' + Math.round(version.length - song.spotifyLength) + ' s off Spotify\u2019s, so line times may be off too' : '');
+    if (entry.versions.length > 1) {
+      const pick = document.createElement('select');
+      entry.versions.forEach(function (v, i) {
+        const option = document.createElement('option');
+        option.value = String(i);
+        option.textContent = fmt(v.length).replace(/\.\d$/, '') + (v.album ? ' \u00b7 ' + v.album : '');
+        pick.appendChild(option);
+      });
+      pick.value = String(entry.chosen);
+      pick.title = 'Versions of the lyrics, by song length';
+      pick.addEventListener('change', function () {
+        entry.chosen = Number(pick.value);
+        entry.pickedByHand = true;
+        renderLyrics();
+      });
+      el.lyricsHead.appendChild(pick);
+    }
+
+    version.lines.forEach(function (pair, index) {
+      const row = document.createElement('div');
+      row.className = 'line';
+      row.dataset.index = String(index);
+      const at = document.createElement('span');
+      at.className = 'lt';
+      at.textContent = fmt(pair[0]);
+      const text = document.createElement('span');
+      text.className = 'lx';
+      row.appendChild(at);
+      row.appendChild(text);
+      row.addEventListener('click', function (event) {
+        if (event.target.tagName === 'MARK') return;
+        const nextStart = index + 1 < version.lines.length ? version.lines[index + 1][0] : pair[0] + 6;
+        playRange(pair[0] - 0.5, Math.min(nextStart, pair[0] + 10) + 0.5);
+      });
+      el.lyrics.appendChild(row);
+    });
+    markLyrics(true);
+  }
+
+  /* Marks the answer word wherever a line holds it (plurals too), and the line
+     where the moment sits now. */
+  function markLyrics(scroll) {
+    if (!current) return;
+    const entry = lyricsFor[current.song.key];
+    if (!entry || entry.state !== 'ok') return;
+    const version = entry.versions[entry.chosen];
+    const term = normal(current.song.words[current.wkey].text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp('(^|[^\\p{L}\\p{N}])(' + term + ')(?:s|es|\'s)?(?=$|[^\\p{L}\\p{N}])', 'gu');
+    const t = timeOf(current.song, current.wkey);
+    let chosen = -1;
+    version.lines.forEach(function (pair, i) { if (pair[0] <= t + 0.05) chosen = i; });
+    let firstHit = null;
+
+    el.lyrics.querySelectorAll('.line').forEach(function (row) {
+      const index = Number(row.dataset.index);
+      const pair = version.lines[index];
+      const text = row.querySelector('.lx');
+      text.innerHTML = '';
+      // Normalised copy with a map back to the original characters.
+      let flat = '';
+      const map = [];
+      for (let i = 0; i < pair[1].length; i++) {
+        const piece = normal(pair[1][i]);
+        for (let j = 0; j < piece.length; j++) { flat += piece[j]; map.push(i); }
+      }
+      let last = 0;
+      let hits = 0;
+      let m;
+      pattern.lastIndex = 0;
+      while ((m = pattern.exec(flat)) !== null) {
+        const start = map[m.index + m[1].length];
+        const endFlat = m.index + m[1].length + m[2].length - 1;
+        const end = map[endFlat] + 1;
+        text.appendChild(document.createTextNode(pair[1].slice(last, start)));
+        const mark = document.createElement('mark');
+        mark.textContent = pair[1].slice(start, end);
+        mark.title = 'Set the moment here and play it';
+        const share = start / Math.max(1, pair[1].length);
+        mark.addEventListener('click', function (event) {
+          event.stopPropagation();
+          const nextStart = index + 1 < version.lines.length ? version.lines[index + 1][0] : pair[0] + 4;
+          const span = Math.min(Math.max(0.5, nextStart - pair[0]), 6);
+          setTime(pair[0] + span * Math.min(0.9, share));
+          playMoment();
+        });
+        text.appendChild(mark);
+        last = end;
+        hits++;
+        if (m[0].length === 0) pattern.lastIndex++;
+      }
+      text.appendChild(document.createTextNode(pair[1].slice(last)));
+      row.classList.toggle('has', hits > 0);
+      row.classList.toggle('chosen', index === chosen);
+      if (hits && !firstHit) firstHit = row;
+    });
+
+    if (scroll) {
+      const target = el.lyrics.querySelector('.line.chosen.has') || firstHit || el.lyrics.querySelector('.line.chosen');
+      if (target) el.lyrics.scrollTop = target.offsetTop - el.lyrics.clientHeight / 2;
+    }
+  }
+
+  function followLyrics(position) {
+    el.lyrics.querySelectorAll('.line.sung').forEach(function (row) { row.classList.remove('sung'); });
+    if (position === null || !current) return;
+    const entry = lyricsFor[current.song.key];
+    if (!entry || entry.state !== 'ok') return;
+    const lines = entry.versions[entry.chosen].lines;
+    let sung = -1;
+    lines.forEach(function (pair, i) { if (pair[0] <= position) sung = i; });
+    const row = el.lyrics.querySelector('.line[data-index="' + sung + '"]');
+    if (row) row.classList.add('sung');
+  }
+
+  /* ---------- fixes out ---------- */
+
+  function allFixes() {
+    // Start from what the game already uses, then lay this browser's changes on top.
+    const merged = {};
+    Object.keys(QUIZ_SPOTIFY_TIMES).forEach(function (name) {
+      const song = songs[quizDetailKey(name)];
+      if (!song) return;
+      Object.keys(QUIZ_SPOTIFY_TIMES[name]).forEach(function (text) {
+        const word = song.words[quizDetailKey(text)];
+        if (!word) return;
+        merged[idOf(song, quizDetailKey(text))] = word.file;
+      });
+    });
+    Object.keys(saved.fixes).forEach(function (id) { merged[id] = saved.fixes[id]; });
+    return merged;
+  }
+
+  function waitingCount() {
+    return Object.keys(saved.fixes).filter(function (id) {
+      const parts = id.split('|');
+      const song = songs[parts[0]];
+      return song && song.words[parts[1]] && Math.abs(saved.fixes[id] - song.words[parts[1]].file) >= 0.05;
+    }).length;
+  }
+
+  function fileText() {
+    const merged = allFixes();
+    const bySong = {};
+    Object.keys(merged).forEach(function (id) {
+      const parts = id.split('|');
+      const song = songs[parts[0]];
+      const word = song && song.words[parts[1]];
+      if (!word || Math.abs(merged[id] - word.mp3) < 0.05) return;   // back at the mp3 time: no fix needed
+      (bySong[song.name] = bySong[song.name] || []).push([word.text, merged[id]]);
+    });
+    const lines = Object.keys(bySong).sort(function (a, b) { return a.localeCompare(b); }).map(function (name) {
+      return '  ' + JSON.stringify(name) + ': { ' + bySong[name].map(function (pair) {
+        return JSON.stringify(pair[0]) + ': ' + pair[1].toFixed(1);
+      }).join(', ') + ' },';
+    });
+    return [
+      '/* Spotify copy: answer moments re-timed for Spotify\'s version of a song.',
+      '',
+      '   The built-in answer times come from our own mp3 files. Where Spotify\'s',
+      '   version is longer or shorter, a word can come early or late. A time here',
+      '   (seconds from the start of the SPOTIFY song) replaces the old one',
+      '   everywhere: tiles, the bonus round, the builder and the TV board.',
+      '',
+      '   Format: "Artist - Song" written exactly as in the quiz list, then',
+      '   "word": seconds. The "Check answer times" page will make these lines.',
+      '   This file must load before quiz-core.js. */',
+      'const QUIZ_SPOTIFY_TIMES = {'
+    ].concat(lines.length ? lines : ['  // "Elton John - Your Song": { "Green": 61.5, "Blue": 62.0 },']).concat(['};', '']).join('\n');
+  }
+
+  function renderFixes() {
+    const waiting = waitingCount();
+    el.fixesCount.textContent = waiting
+      ? waiting + ' moved word' + (waiting === 1 ? '' : 's') + ' not in the game yet.'
+      : 'No moved words waiting \u2014 the game already has every fix.';
+    if (el.out.classList.contains('show')) el.out.value = fileText();
+  }
+
+  $('copyBtn').addEventListener('click', function () {
+    el.out.value = fileText();
+    el.out.classList.add('show');
+    el.out.focus();
+    el.out.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (err) { copied = false; }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(el.out.value).then(function () {
+        el.fixesCount.textContent = 'Copied. Paste it to Copilot, then commit and Sync.';
+      }).catch(function () { /* the selected box is still there to copy by hand */ });
+    }
+    el.fixesCount.textContent = copied ? 'Copied. Paste it to Copilot, then commit and Sync.' : 'Select the box and press Ctrl+C.';
+  });
+
+  /* ---------- wiring ---------- */
+
+  function setWindow(newBefore, newAfter) {
+    before = Math.max(1, Math.min(20, Number(newBefore) || 3));
+    after = Math.max(1, Math.min(20, Number(newAfter) || 4));
+    el.winBefore.value = before;
+    el.winAfter.value = after;
+    try { localStorage.setItem(WINDOW_STORE, JSON.stringify({ before: before, after: after })); } catch (err) { /* ignore */ }
+    renderStage();
+  }
+
+  $('playBtn').addEventListener('click', function () { if (playing) stop(); else playMoment(); });
+  $('backBtn').addEventListener('click', function () { nudge(-0.5); });
+  $('fwdBtn').addEventListener('click', function () { nudge(0.5); });
+  $('nowBtn').addEventListener('click', now);
+  $('okBtn').addEventListener('click', function () { judge('ok'); });
+  $('unsureBtn').addEventListener('click', function () { judge('unsure'); });
+  $('nextBtn').addEventListener('click', next);
+  el.resetBtn.addEventListener('click', function () { if (current) setTime(current.song.words[current.wkey].mp3); });
+  el.moveAllBtn.addEventListener('click', moveAll);
+  el.search.addEventListener('input', buildList);
+  el.onlyCheck.addEventListener('change', buildList);
+  el.hideOk.addEventListener('change', buildList);
+  el.winBefore.addEventListener('change', function () { setWindow(el.winBefore.value, after); });
+  el.winAfter.addEventListener('change', function () { setWindow(before, el.winAfter.value); });
+
+  // A clicked button keeps focus, and Space or Enter would press it again.
+  document.addEventListener('click', function (event) {
+    if (event.target.tagName === 'BUTTON') event.target.blur();
+  });
+
+  document.addEventListener('keydown', function (event) {
+    const tag = event.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const step = event.shiftKey ? 5 : 0.5;
+    let handled = true;
+    if (event.key === ' ') { if (playing) stop(); else playMoment(); }
+    else if (event.key === 'ArrowLeft') nudge(-step);
+    else if (event.key === 'ArrowRight') nudge(step);
+    else if (event.key === 'Enter') now();
+    else if (event.key.toLowerCase() === 'a') judge('ok');
+    else if (event.key.toLowerCase() === 'r') judge('unsure');
+    else if (event.key.toLowerCase() === 'n') next();
+    else handled = false;
+    if (handled) event.preventDefault();
+  });
+
+  let savedWindow = { before: 3, after: 4 };
+  try { savedWindow = JSON.parse(localStorage.getItem(WINDOW_STORE)) || savedWindow; } catch (err) { /* defaults */ }
+  setWindow(savedWindow.before, savedWindow.after);
+  buildList();
+  renderFixes();
+  next();
+})();
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>

@@ -6,10 +6,10 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
-- 2026-11-29 B1 easy batch DONE by the build agent (see Schedule). Waiting on the user: test
-  by double-click → commit → Sync → then U1 checks on the website.
-  Next after U1: B2 checker page (build agent) → U2 song fixes → B3 bonus answer screen →
-  U3 live/work → G or I.
+- Nothing running. Paused 2026-11-30 00:55 (user: looks good, commits + Syncs, continues
+  tomorrow). Pick up with U2: user fixes Your Song, Footloose, We Didn't Start the Fire, Dai Dai
+  in check-times.html (Firefox, logged in) → pastes "Copy fixes" → agent writes
+  spotify-times.js → commit + Sync. Then B3 bonus answer screen (H4, confirmed).
   Still unanswered by the user: track I questions (who are "other people"? shared or own
   songs? phones or own quizzes first?), H4 (bonus answer screen like regular tiles — right?).
   Site: https://eviletheth.github.io/Music-quiz-Spotify-test/ (plain address opens the start
@@ -36,10 +36,18 @@ to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready →
   quiz-spotify.js now uses Spotify's own "play from the start" for jumps under 0.5 s. Check
   passed: tile restart back to 0:00 with countdown in step; bonus restart plays.
   Regression run: fresh tile countdown in step, example round, TV board page — no errors.
-- [ ] **U1 User checks after B1** — F3 + F4 + F5 on the website (Firefox logged in, then a
-  private window, then Chrome/Edge); bonus answer button in Firefox. ~15 min.
-- [ ] **B2 Checker page — build agent** — H2b (page) then H2c (lyric sheet; first the LRCLIB
-  live-fetch check). M + M.
+- [x] **U1 User checks after B1** — done 2026-11-30 (user: "all works good").
+- [x] **B2 Checker page** — done 2026-11-30, verified in VS Code's browser (not logged in):
+  `check-times.html` + "Check answer times" button in the host console's top bar (opens it
+  in its own tab). Loads with no errors; 60 words in "Only songs to check" (4 reported + 13
+  length-differs, flagged); Drive By L.A.: window 0:10→0:17, word pops at 0:13.0, lyric lines
+  follow along, stops by itself; Enter = Now! set 0:13.5 while playing; ←/→ (+Shift) nudge;
+  "Move this song's other 2 words by +5.5 s"; "Back to the mp3 time"; clicking the marked
+  "L.A." in the lyrics set 0:13.4 and played it; A = looks right → ✓ + next; "Copy fixes"
+  made a whole new spotify-times.js; pasted into the file → the game used it (City tile +
+  bonus) and the checker said "No moved words waiting"; file emptied again afterwards.
+  Lyrics: lrclib.net looked up live (works from file://), nothing stored; the version whose
+  length matches Spotify's is picked once Spotify reports the length (switchable by hand).
 - [ ] **U2 User fixes songs** — H3: the 4 reported songs in the checker → "Copy fixes" →
   paste to the agent → commit → Sync. Then the 13 length-differs songs as time allows.
 - [ ] **B3 Bonus answer screen — build agent** — H4. M.
@@ -53,31 +61,14 @@ run when no bonus song is open — `if (quizBonusOpen(state) === null) endPrevie
 
 ## Next up — H: quiz-night fixes (do first; they show up while playing)
 - [x] H1 BUG: bonus answer word played on instead of jumping — FIXED 2026-11-29 (B1).
-- [ ] H2 "Check answer times" page — looks like the builder, works like the main quiz's lyric
-  finder (user, 2026-11-01). Spotify-only fixes; our mp3 times stay. Split in three:
+- [x] H2 "Check answer times" page — DONE 2026-11-30 (B1 + B2), see Schedule:
   - [x] H2a Fix list the game reads — DONE 2026-11-29 (B1): `spotify-times.js`.
-  - [ ] H2b The checker page — M. Opened from a "Check answer times" button in the host
-    console (and by double-click). Left: songs grouped by category like the builder, with
-    search + "Only songs to check" (the 4 reported + the 13 length-differs) + "Hide ticked".
-    Main: the answer word pops up big at its moment while the window plays (3 s before → 4 s
-    after, adjustable); ◀ ▶ nudge 0.5 s (Shift = 5 s); "Now!" sets the moment to where the
-    song is when you tap; "Move all words in this song" by the same amount; "Looks right" /
-    "Not sure"; Next. Keys like the lyric finder: Space play, ← → nudge, A right, R not sure,
-    N next. Shows "moved +3.5 s from the mp3 time". No volume slider (Spotify can't — use the
-    Windows mixer). Fixes kept in the browser + "Copy fixes" box → paste to Copilot → commit →
-    Sync. Check: fix Your Song by ear → copy → after it's added, the game plays it right.
-  - [ ] H2c Lyric sheet — M. Timed lyric lines under the player; lines with the answer word
-    highlighted and the word itself marked; click a line → plays from it; click the marked
-    word → jumps to its estimated spot in the line, then nudge. No search runs — lyrics are
-    just looked up. FIRST check (S): can the page fetch them live from the free lyrics service
-    (LRCLIB) when opened, asking for the Spotify version's length so line times fit Spotify?
-    If not: a lyrics file copied from the main quiz's saved lyrics, kept on the PC only
-    (.gitignore). Lyrics are NEVER uploaded to GitHub (copyright, public project).
-    Check: Your Song shows its lines, the answer word's lines are lit, a click plays that line.
+  - [x] H2b The checker page `check-times.html` — DONE 2026-11-30 (B2).
+  - [x] H2c Lyric sheet (lrclib.net, live) — DONE 2026-11-30 (B2).
 - [ ] H3 Fix the 4 reported songs with H2: Your Song, Footloose, We Didn't Start the Fire,
   Dai Dai — S. Then the rest of the length-differs list (E6) as time allows. Check: each
   song's answer moment plays the word.
-- [ ] H4 Bonus answer screen, like regular tiles — M. After a team gets the bonus answer, the
+- [ ] H4 Bonus answer screen, like regular tiles (CONFIRMED by the user 2026-11-30) — M. After a team gets the bonus answer, the
   TV shows the answer screen with song title + artist covered; +A / +S give the extra points
   and uncover them (keys too). Today the bonus only has +N / −N per team and no TV answer
   screen (same in the main game — it was never there). Check: bonus song → team gets it →
@@ -90,7 +81,8 @@ run when no bonus song is open — `if (quizBonusOpen(state) === null) endPrevie
 - [ ] F3 Full-song check on the website — S, user only. Firefox, logged in to Spotify, open
   …/Musikk%20quiz%20host%20console.html, open a tile. Check: full song (no "Preview" tag in
   the corner player), countdown in step, "Open board window" opens the TV board.
-- [ ] F4 Start page (index.html) — BUILT 2026-11-29 (B1); user check on the website left (U1):
+- [x] F3 Full-song check on the website — passed 2026-11-30 (user, U1).
+- [x] F4 Start page (index.html) — built 2026-11-29 (B1), passed on the website 2026-11-30 (U1):
   "Log in to Spotify" (button opens open.spotify.com in a new tab, Premium = full songs);
   step 2 "Sound check" (plays a few seconds, then says "Full songs ✓" or "Only 30-second
   previews — log in, then reload"); step 3 "Start the quiz" (opens the host console) + how to

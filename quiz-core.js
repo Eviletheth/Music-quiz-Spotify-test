@@ -2572,7 +2572,8 @@ function quizApplySpotifyTimes(songs) {
       const at = Number(words[word]);
       if (!isFinite(at) || at < 0) return;
       const same = song.times.filter(function (time) { return quizDetailKey(time.text) === quizDetailKey(word); });
-      if (same.length) same.forEach(function (time) { time.after = at; });
+      // .mp3 keeps the original time, so the checker page can show how far a word moved.
+      if (same.length) same.forEach(function (time) { if (time.mp3 === undefined) time.mp3 = time.after; time.after = at; });
       else song.times.push({ text: word, after: at });
     });
   });

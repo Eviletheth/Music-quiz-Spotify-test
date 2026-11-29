@@ -804,6 +804,7 @@
         </label>
       </span>
       <button type="button" id="builderBtn" class="tiny" title="Browse every song, re-tier and rate them, and build a board by clicking.">Builder</button>
+      <button type="button" id="checkTimesBtn" class="tiny" title="Listen to each answer moment on Spotify and move it if the word comes early or late.">Check answer times</button>
       <button type="button" id="resetBtn" class="bad">Reset game</button>
     </div>
   </div>
@@ -3846,6 +3847,12 @@
       builderBtn.textContent = bOpen ? 'Close builder' : 'Builder';
       builderBtn.classList.toggle('primary', bOpen);
       if (bOpen) renderBuilder();
+    });
+
+    /* Spotify copy: the answer-time checker is its own page with its own player. */
+    document.getElementById('checkTimesBtn').addEventListener('click', function () {
+      if (!player.paused) document.getElementById('playPauseBtn').click();
+      window.open('check-times.html', 'spotifyQuizCheckTimes');
     });
 
     document.getElementById('builderSaveBtn').addEventListener('click', function () { builderSave('none'); });

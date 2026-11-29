@@ -32,6 +32,7 @@ A party music quiz for a TV. Teams pick a category and a number of points, a son
 | `index.html` | Start page with the Spotify login help and the sound check |
 | `Musikk quiz host console.html` | The host's screen: board, teams, scoring, builder |
 | `Musikk quiz board.html` | The TV screen |
+| `check-times.html` | For hosts: listen to each answer moment on Spotify and move it if the word comes early or late (opened from the host console) |
 | `quiz-core.js` | The game itself, including the built-in songs and answers |
 | `quiz-spotify.js` | Plays the songs through Spotify's normal embedded player |
 | `spotify-links.js` | Which Spotify song belongs to each quiz song |

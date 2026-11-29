@@ -105,6 +105,18 @@ planner chat.
   song is open); the main quiz still has it.
 - Test-browser quirk: Playwright's page.click can time out on these pages ("not stable",
   the Spotify iframe keeps loading) — click via page.evaluate(() => el.click()) instead.
+- `check-times.html` (2026-11-30): answer-time checker. Reads quiz-core.js's built-in details
+  (quizParseDetails → song.times, `.mp3` = original time when spotify-times.js moved it) and
+  QUIZ_DEFAULT_POOL for the category groups. Its own quizSpotifyPlayer (box bottom right).
+  Browser storage: `musikkQuizSpotify_timeChecks` {fixes: {"songKey|wordKey": sec},
+  verdicts: {...: 'ok'|'unsure'}} + `musikkQuizSpotify_checkWindow`. "Copy fixes" writes the
+  whole spotify-times.js (file entries + browser fixes; entries equal to the mp3 time are
+  dropped). REPORTED / LENGTH_DIFFERS song lists are at the top of its script.
+- Lyrics: lrclib.net `/api/search?track_name&artist_name` (fallback `q=`) works from file://
+  (CORS ok, checked 2026-11-30); results carry `duration` + `syncedLyrics` ("[mm:ss.xx] line").
+  Fetched live, kept only in memory — never stored (copyright, public project).
+- Timers in pages: requestAnimationFrame stops in background tabs (the test browser's tabs
+  are "hidden") — use setInterval for playback tracking.
 - Host console changes: player = quizSpotifyPlayer('spotifyBox') (small fixed player, bottom
   right, host screen only); builderAudio = same player; countdown is held until 'playing'
   (holdCountdownForSound in playClip); "Quiz folder" panel → "Spotify" panel (folder picker,
