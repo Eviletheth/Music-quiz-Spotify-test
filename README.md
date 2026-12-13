@@ -24,6 +24,7 @@ A party music quiz for a TV. Teams pick a category and a number of points, a son
 - The answers are in this project's files, so share the address with hosts, not with players.
 - Saved games stay in the browser they were played in.
 - Volume is set with your computer's volume, not on the page.
+- Only 30-second previews? Run the sound check on the start page; it lists the fix for your browser. In Firefox it's usually: click the shield icon left of the address and switch off Enhanced Tracking Protection for this site, then reload.
 
 ## What's in here
 

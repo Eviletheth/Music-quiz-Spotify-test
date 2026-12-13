@@ -35,8 +35,63 @@ function quizSpotifyLabel(src) {
   return 'No Spotify link for ' + (row ? row[0] : 'this song');
 }
 
-function quizSpotifyPlayer(container) {
+/* Spotify's player plays full songs only when (1) the browser lets it see the
+   Spotify login, and (2) the browser allows DRM-protected music. Otherwise it
+   quietly plays 30-second previews. These help the host find which one. */
+const QUIZ_SPOTIFY_PREVIEW_SECONDS = 35;
+
+function quizSpotifyBrowser() {
+  const ua = navigator.userAgent;
+  if (/Firefox\//.test(ua)) return 'firefox';
+  if (/Edg\//.test(ua)) return 'edge';
+  if (/Chrome\//.test(ua)) return 'chrome';
+  if (/Safari\//.test(ua)) return 'safari';
+  return 'other';
+}
+
+/* 'ok', 'blocked', or 'unknown' when the browser cannot be asked. */
+function quizSpotifyDrmCheck() {
+  if (!navigator.requestMediaKeySystemAccess) return Promise.resolve('unknown');
+  const config = [{
+    initDataTypes: ['cenc'],
+    audioCapabilities: [{ contentType: 'audio/mp4; codecs="mp4a.40.2"' }]
+  }];
+  return navigator.requestMediaKeySystemAccess('com.widevine.alpha', config)
+    .then(function () { return 'ok'; })
+    .catch(function () { return 'blocked'; });
+}
+
+/* Plain steps for this browser, in the order worth trying. */
+function quizSpotifyPreviewSteps(drm) {
+  const browser = quizSpotifyBrowser();
+  const steps = [];
+  if (browser === 'safari') {
+    return ['Safari only ever gets 30-second previews from Spotify\u2019s player. Use Firefox, Chrome or Edge instead.'];
+  }
+  if (drm === 'blocked') {
+    steps.push(browser === 'firefox'
+      ? 'Switch on protected music: Firefox Settings \u2192 General \u2192 Digital Rights Management (DRM) Content \u2192 tick \u201cPlay DRM-controlled content\u201d. If Firefox just started, give it a minute to finish setting this up.'
+      : 'Allow protected content: the browser\u2019s Settings \u2192 site permissions \u2192 \u201cProtected content\u201d must be allowed.');
+  }
+  steps.push('Log in at open.spotify.com in this same browser, with the Premium account, in a normal window (not a private / incognito one).');
+  if (browser === 'firefox') {
+    steps.push('Click the shield icon to the left of the web address and switch off Enhanced Tracking Protection for this site. Otherwise Firefox hides your Spotify login from the player on this page.');
+    if (location.protocol === 'file:') {
+      steps.push('No shield? Pages opened by double-click may not have one. Use the website instead: https://eviletheth.github.io/Music-quiz-Spotify-test/');
+    }
+  } else if (browser === 'chrome' || browser === 'edge') {
+    steps.push('If you have blocked third-party cookies, allow them for this site (Settings \u2192 Privacy \u2192 Third-party cookies \u2192 add this site to the allowed list).');
+  }
+  steps.push('Reload this page. Spotify\u2019s player checks the login only when the page opens.');
+  return steps;
+}
+
+/* options.previewNote (default true): show a warning above the player while
+   Spotify only gives 30-second previews. */
+function quizSpotifyPlayer(container, options) {
   const START_TIMEOUT_MS = 15000;
+  const showPreviewNote = !options || options.previewNote !== false;
+  let previewNote = null;
   const listeners = {};
   let controller = null;
   let loadedUri = null;      // what Spotify has loaded
@@ -60,6 +115,7 @@ function quizSpotifyPlayer(container) {
     preload: 'auto',
     get paused() { return !wantPlaying; },
     get duration() { return duration; },
+    get isPreview() { return !isNaN(duration) && duration <= QUIZ_SPOTIFY_PREVIEW_SECONDS; },
     get src() { return src || ''; },
     set src(value) { setSource(value); },
     get currentTime() {
@@ -190,6 +246,7 @@ function quizSpotifyPlayer(container) {
     if (d.duration) {
       const fresh = isNaN(duration);
       duration = d.duration / 1000;
+      if (previewNote) previewNote.style.display = media.isPreview ? 'block' : 'none';
       if (fresh) emit('durationchange');
     }
     if (!wantPlaying) return;
@@ -237,6 +294,14 @@ function quizSpotifyPlayer(container) {
 
   function create(IFrameAPI) {
     const box = typeof container === 'string' ? document.getElementById(container) : container;
+    if (showPreviewNote) {
+      previewNote = document.createElement('div');
+      previewNote.style.cssText = 'display:none;margin-bottom:6px;padding:8px 10px;border-radius:10px;' +
+        'background:#3a1414;border:1px solid #e0574f;color:#ffc4bf;font-size:13px;line-height:1.35;';
+      previewNote.innerHTML = 'Spotify is only playing <strong>30-second previews</strong>. ' +
+        'Run the sound check on the <a href="index.html" target="_blank" rel="noopener" style="color:#fff">start page</a> to see how to fix it.';
+      box.appendChild(previewNote);
+    }
     const holder = document.createElement('div');
     box.appendChild(holder);
     const firstRow = QUIZ_SPOTIFY_LINKS.find(function (row) { return row[2]; });

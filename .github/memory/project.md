@@ -133,6 +133,17 @@ planner chat.
   TV board mirrors the console.
 - Host sees "Spotify: Artist - Song" under the countdown (quizSpotifyLabel, used by clipForKey)
   and "(Spotify)" in the page title — user was confused by the old mp3-path label (2026-10-27).
+- Full song vs preview (read from Spotify's embed code, 2026-12-13): the embed page is
+  rendered with `session.isAnonymous` from the cookies sent with the iframe request (read ONCE
+  when the player loads → reload after logging in). Anonymous, mobile or Safari → PREVIEW.
+  Logged in → FULL only if its DRM check (EME/Widevine player create) succeeds, else PREVIEW.
+  The embed never asks for Storage Access. So previews come from: (1) Firefox Total Cookie
+  Protection hiding the open.spotify.com login from the iframe (fix: shield icon → switch off
+  Enhanced Tracking Protection for the game's site; Mozilla's own advice), Chrome/Edge with
+  third-party cookies blocked, private windows; (2) DRM disabled ("Play DRM-controlled
+  content"); (3) not Premium. quiz-spotify.js: quizSpotifyDrmCheck (widevine probe),
+  quizSpotifyPreviewSteps (browser steps), media.isPreview (duration ≤ 35 s), and a red
+  preview warning above the player (quizSpotifyPlayer(box, {previewNote:false}) turns it off).
 - Volume (checked 2026-10-27): NOT possible from the page. Spotify's embed commands are only
   play_from_start/play/pause/resume/toggle/seek/load_complete_ack/fullscreen (iframe API +
   embed scripts searched); no volume slider in the embed; cross-origin iframe audio can't be

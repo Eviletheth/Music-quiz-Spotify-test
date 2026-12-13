@@ -6,9 +6,11 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
-- Nothing running. Paused 2026-11-30 00:55 (user: looks good, commits + Syncs, continues
-  tomorrow). Pick up with U2: user fixes Your Song, Footloose, We Didn't Start the Fire, Dai Dai
-  in check-times.html (Firefox, logged in) → pastes "Copy fixes" → agent writes
+- 2026-12-13 User: login "does not always register", stuck on previews. Diagnosed + built
+  (see Done, P1). Waiting on the user's check in Firefox (steps below), then commit + Sync.
+  After that, back to U2 (fix the 4 reported songs) → B3 bonus answer screen.
+- Paused 2026-11-30 00:55. Was: U2 — user fixes Your Song, Footloose, We Didn't Start the Fire,
+  Dai Dai in check-times.html (Firefox, logged in) → pastes "Copy fixes" → agent writes
   spotify-times.js → commit + Sync. Then B3 bonus answer screen (H4, confirmed).
   Still unanswered by the user: track I questions (who are "other people"? shared or own
   songs? phones or own quizzes first?), H4 (bonus answer screen like regular tiles — right?).
@@ -146,6 +148,13 @@ Note: build H2 (checker) so it can later double as the "Add a song" moment finde
   Up (214/250), Candle in the Wind (230/250), Come On Eileen (242/287).
 
 ## Done
+- [x] 2026-12-13 P1 "Only previews" help — verified in VS Code's browser (not logged in, no
+  DRM): sound check now says WHY (login not reaching the player, or protected music blocked)
+  and lists browser-specific steps (Firefox: shield → switch off Enhanced Tracking Protection
+  for this site; DRM setting; log in in a normal window; reload). Host console + checker show
+  a red "only 30-second previews" warning above the Spotify player whenever a song comes as a
+  preview (tested: appears on the first clip, hidden before). README has the Firefox tip.
+  NOT yet verified: that switching off ETP fixes it in the user's Firefox (user check).
 - [x] 2026-10-31 Old test pages kept on the PC, out of GitHub (.gitignore). Planner agent
   file updated to the new goal (website + phones) + the GitHub routine (user OK, 2026-11-01).
 - [x] 2026-10-27 E4 User tested the Spotify game in Firefox, logged in: "works great". No songs

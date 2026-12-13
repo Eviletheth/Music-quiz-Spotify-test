@@ -68,6 +68,9 @@
   #checkResult.wait { color: var(--gold); }
   #checkPlayer { margin-top: 12px; max-width: 360px; }
   #checkPlayer iframe { border-radius: 12px; }
+  #checkHelp { display: none; margin: 8px 0 0; }
+  #checkHelp.show { display: block; }
+  #checkHelp li { margin: 4px 0; }
 
   ol { margin: 6px 0; padding-left: 22px; }
   footer { margin-top: 24px; color: var(--soft); font-size: 0.85rem; }
@@ -82,7 +85,7 @@
   <section class="step">
     <h2><span>1</span>Log in to Spotify</h2>
     <p>The songs play from your own Spotify, in this browser. Log in once at Spotify, then come back and reload this page.</p>
-    <p class="soft">Spotify Premium plays full songs. Without it you only get 30-second previews.</p>
+    <p class="soft">Spotify Premium plays full songs. Without it you only get 30-second previews. Firefox may also hide your login from the player; the sound check below tells you what to do.</p>
     <a class="button" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">Open Spotify to log in</a>
   </section>
 
@@ -91,6 +94,7 @@
     <p>Plays a few seconds of a song to see whether you get full songs.</p>
     <button type="button" class="button" id="checkBtn">Run sound check</button>
     <div id="checkResult"></div>
+    <ol id="checkHelp"></ol>
     <div id="checkPlayer"></div>
   </section>
 
@@ -116,28 +120,40 @@
 <script src="quiz-spotify.js"></script>
 <script>
   (function () {
-    const PREVIEW_MAX_SECONDS = 35;
     const LISTEN_MS = 4000;
     const checkBtn = document.getElementById('checkBtn');
     const result = document.getElementById('checkResult');
+    const help = document.getElementById('checkHelp');
     const row = QUIZ_SPOTIFY_LINKS.find(function (r) { return r[2] && /^Eiffel 65/.test(r[0]); }) ||
       QUIZ_SPOTIFY_LINKS.find(function (r) { return r[2]; });
-    const player = quizSpotifyPlayer('checkPlayer');
+    const player = quizSpotifyPlayer('checkPlayer', { previewNote: false });
     let running = false;
     let listenTimer = null;
+    let drm = 'unknown';
 
     function say(text, kind) {
       result.textContent = text;
       result.className = kind || '';
     }
 
-    function finish(text, kind) {
+    function showSteps(steps) {
+      help.innerHTML = '';
+      (steps || []).forEach(function (text) {
+        const li = document.createElement('li');
+        li.textContent = text;
+        help.appendChild(li);
+      });
+      help.classList.toggle('show', !!(steps && steps.length));
+    }
+
+    function finish(text, kind, steps) {
       clearTimeout(listenTimer);
       running = false;
       checkBtn.disabled = false;
       checkBtn.textContent = 'Run sound check again';
       player.pause();
       say(text, kind);
+      showSteps(steps);
     }
 
     player.addEventListener('playing', function () {
@@ -145,11 +161,13 @@
       say('Playing \u2026 listen for a moment.', 'wait');
       clearTimeout(listenTimer);
       listenTimer = setTimeout(function () {
-        const seconds = player.duration;
-        if (isNaN(seconds)) {
+        if (isNaN(player.duration)) {
           finish('Sound works, but Spotify did not say how long the song is. Try again.', 'bad');
-        } else if (seconds <= PREVIEW_MAX_SECONDS) {
-          finish('Only 30-second previews. Log in at Spotify in this browser (Premium plays full songs), then reload this page.', 'bad');
+        } else if (player.isPreview) {
+          finish(drm === 'blocked'
+            ? 'Only 30-second previews: this browser blocks the protected music Spotify needs. Try these, in order:'
+            : 'Only 30-second previews: Spotify\u2019s player cannot see your login. Try these, in order:',
+          'bad', quizSpotifyPreviewSteps(drm));
         } else {
           finish('Full songs \u2713 You are ready to play.', 'good');
         }
@@ -165,7 +183,9 @@
       if (running) return;
       running = true;
       checkBtn.disabled = true;
+      showSteps(null);
       say('Starting Spotify \u2026', 'wait');
+      quizSpotifyDrmCheck().then(function (answer) { drm = answer; });
       player.src = row[1];
       player.currentTime = 0;
       player.play().catch(function () { /* the error listener explains it */ });
