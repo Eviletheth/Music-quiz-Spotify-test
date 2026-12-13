@@ -153,6 +153,15 @@ planner chat.
   content"); (3) not Premium. quiz-spotify.js: quizSpotifyDrmCheck (widevine probe),
   quizSpotifyPreviewSteps (browser steps), media.isPreview (duration ≤ 35 s), and a red
   preview warning above the player (quizSpotifyPlayer(box, {previewNote:false}) turns it off).
+- Looks (2026-12-13): `quiz-looks.js` (QUIZ_LOOKS list, quizLookSaved/Save/Apply, snow
+  canvas #quizSnow) + `looks.css` (rules under html[data-look="…"] .tv-board / .start-page).
+  Host console: #lookSelect in the Board panel; commit() always sets state.look; host console
+  itself never changes look. Board: quizLookApply(state.look || saved) in render(). Browser
+  storage key `musikkQuizSpotify_look`. To add a look: add to QUIZ_LOOKS + a block in
+  looks.css; keep tile-state meanings (green = open to all, red = wrong, dark = done).
+  Board CSS gotcha: base .tile rules must use :not(.wrong/.done/.missed/.free/.empty) or they
+  out-rank the state rules. The board re-reads the saved game every 150 ms — to test states,
+  QuizSync.write() a changed copy (render() alone gets overwritten).
 - Volume (checked 2026-10-27): NOT possible from the page. Spotify's embed commands are only
   play_from_start/play/pause/resume/toggle/seek/load_complete_ack/fullscreen (iframe API +
   embed scripts searched); no volume slider in the embed; cross-origin iframe audio can't be

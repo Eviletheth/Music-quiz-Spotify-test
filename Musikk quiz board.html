@@ -544,8 +544,10 @@
     width: clamp(150px, 20vw, 300px);
   }
 </style>
+<link rel="stylesheet" href="looks.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c948'/%3E%3Cpath d='M26 44a6 6 0 1 1-4-5.7V16l20-4v22a6 6 0 1 1-4-5.7V19l-12 2.4z' fill='%230b1020'/%3E%3C/svg%3E" />
 </head>
-<body>
+<body class="tv-board">
   <div class="top">
     <h1 id="title">Musikk Quiz</h1>
     <button class="ghost-btn" id="fullscreenBtn" type="button">Fullscreen</button>
@@ -613,7 +615,9 @@
 
   <script src="spotify-times.js"></script>
   <script src="quiz-core.js"></script>
+  <script src="quiz-looks.js"></script>
   <script>
+    quizLookApply(quizLookSaved());
     const boardEl = document.getElementById('board');
     const scoreboardEl = document.getElementById('scoreboard');
     const waitingEl = document.getElementById('waiting');
@@ -1227,6 +1231,7 @@
 
     function render(state) {
       currentState = state;
+      quizLookApply(state.look || quizLookSaved());
       syncList(state);
       preloadBoardAudio(state);
       syncAudio(state);

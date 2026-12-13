@@ -974,6 +974,11 @@
     <div class="audio-bar">
       <span class="audio-hint" id="boardStatus"></span>
     </div>
+    <div class="audio-bar">
+      <span class="audio-label">Look on the TV</span>
+      <select id="lookSelect" title="How the TV board and the start page look" style="font: inherit; background: #0d1428; color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px;"></select>
+      <span class="audio-hint">Changes the TV board and the start page straight away.</span>
+    </div>
   </details>
 
   <details class="panel" id="sessionPanel">
@@ -1214,6 +1219,7 @@
   <script src="quiz-core.js"></script>
   <script src="spotify-links.js"></script>
   <script src="quiz-spotify.js"></script>
+  <script src="quiz-looks.js"></script>
   <script>
     const setupPanel = document.getElementById('setupPanel');
     const setupNames = document.getElementById('setupNames');
@@ -1276,8 +1282,23 @@
     let renderedTeamIds = '';
 
     function commit() {
+      // Spotify copy: the TV board's look rides along with every update.
+      state.look = quizLookSaved();
       QuizSync.write(state);
     }
+
+    const lookSelect = document.getElementById('lookSelect');
+    QUIZ_LOOKS.forEach(function (look) {
+      const option = document.createElement('option');
+      option.value = look.id;
+      option.textContent = look.name;
+      lookSelect.appendChild(option);
+    });
+    lookSelect.value = quizLookSaved();
+    lookSelect.addEventListener('change', function () {
+      quizLookSave(lookSelect.value);
+      commit();
+    });
 
     /* ---------- setup ---------- */
 

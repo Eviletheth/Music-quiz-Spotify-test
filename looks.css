@@ -1,0 +1,182 @@
+/* Looks for the TV board (body.tv-board) and the start page (body.start-page).
+   "Classic" is the original look and needs nothing here. Picked in the host
+   console; see quiz-looks.js. */
+
+@font-face {
+  font-family: 'Mountains of Christmas';
+  src: url('fonts/MountainsofChristmas-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+#quizSnow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ======================= Christmas ======================= */
+
+html[data-look="christmas"] {
+  --xm-night: #06170f;
+  --xm-pine: #17603a;
+  --xm-pine-dark: #0e3f25;
+  --xm-red: #a3202f;
+  --xm-red-dark: #6d1220;
+  --xm-gold: #f2c14e;
+  --xm-gold-edge: #c9a43a;
+  --xm-cream: #fff6e3;
+  --xm-soft: #cfe3d4;
+  --xm-sky: radial-gradient(ellipse at 50% -10%, #1d5a36 0%, #0b2918 45%, var(--xm-night) 100%);
+  --xm-heading: 'Mountains of Christmas', Georgia, serif;
+}
+
+/* ---------- TV board ---------- */
+
+html[data-look="christmas"] .tv-board {
+  --gold: var(--xm-gold);
+  --ink: var(--xm-cream);
+  --soft: var(--xm-soft);
+  --tile-edge: var(--xm-gold-edge);
+  background: var(--xm-sky);
+}
+
+/* Snow falls behind the board, not over it. */
+html[data-look="christmas"] .tv-board .top,
+html[data-look="christmas"] .tv-board .scoreboard,
+html[data-look="christmas"] .tv-board .board-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* On the waiting screen there is no board to hide behind. */
+html[data-look="christmas"] .tv-board:has(.waiting.show) #quizSnow { z-index: 45; }
+
+html[data-look="christmas"] .tv-board h1 {
+  font-family: var(--xm-heading);
+  font-size: clamp(1.7rem, 3.6vw, 3rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--xm-gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 18px rgba(242, 193, 78, 0.35);
+}
+
+html[data-look="christmas"] .tv-board .team {
+  background: rgba(6, 30, 18, 0.88);
+  border-color: rgba(201, 164, 58, 0.55);
+}
+
+html[data-look="christmas"] .tv-board .team.up {
+  background: rgba(163, 32, 47, 0.6);
+  border-color: var(--xm-gold);
+  box-shadow: 0 0 18px rgba(242, 193, 78, 0.5), 0 0 0 2px var(--xm-gold);
+}
+
+html[data-look="christmas"] .tv-board .team.up .team-name::before { content: '\2605\00a0'; }
+
+html[data-look="christmas"] .tv-board .cat {
+  background: linear-gradient(180deg, var(--xm-red), var(--xm-red-dark));
+  border-color: var(--xm-gold-edge);
+  font-family: var(--xm-heading);
+  font-size: clamp(0.95rem, 1.9vw, 1.8rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--xm-cream);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* An unopened tile is a wrapped present with a gold ribbon. */
+html[data-look="christmas"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  background:
+    linear-gradient(90deg, transparent calc(50% - 4px), rgba(242, 193, 78, 0.8) calc(50% - 4px),
+      rgba(242, 193, 78, 0.8) calc(50% + 4px), transparent calc(50% + 4px)),
+    linear-gradient(180deg, var(--xm-pine), var(--xm-pine-dark));
+  border-color: var(--xm-gold-edge);
+  color: var(--xm-cream);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 0, 0, 0.7);
+}
+
+/* Unwrapped. */
+html[data-look="christmas"] .tv-board .tile.done {
+  background: #04110a;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: rgba(242, 193, 78, 0.16);
+}
+
+/* Open to everyone: still green like the rules say, but lit up so it stands
+   out from the dark green presents. */
+html[data-look="christmas"] .tv-board .tile.free {
+  background: linear-gradient(180deg, #2fbf71, #178a4c);
+  border-color: #e9fff1;
+  box-shadow: 0 0 16px rgba(233, 255, 241, 0.55);
+  color: #ffffff;
+}
+
+html[data-look="christmas"] .tv-board .overlay.lit { background: rgba(3, 12, 7, 0.82); }
+
+html[data-look="christmas"] .tv-board .clue-box:not(.free):not(.trivia) {
+  background: linear-gradient(180deg, #8e1b2a, #5a0f1a);
+}
+
+html[data-look="christmas"] .tv-board .clue-box:not(.free):not(.trivia):not(.answered) {
+  border-color: var(--xm-gold-edge);
+}
+
+/* The song countdown is a candy cane. */
+html[data-look="christmas"] .tv-board .timer-line:not(.guess):not(.paused) .fill {
+  background: repeating-linear-gradient(45deg, #e23b3b 0 12px, var(--xm-cream) 12px 24px);
+}
+
+html[data-look="christmas"] .tv-board .waiting,
+html[data-look="christmas"] .tv-board .demo-layer {
+  background: var(--xm-sky);
+}
+
+html[data-look="christmas"] .tv-board .waiting h2 {
+  font-family: var(--xm-heading);
+  font-size: clamp(2.4rem, 8vw, 5.5rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.5), 0 0 30px rgba(242, 193, 78, 0.35);
+}
+
+html[data-look="christmas"] .tv-board .demo-mark {
+  font-family: var(--xm-heading);
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+/* ---------- start page ---------- */
+
+html[data-look="christmas"] .start-page {
+  --gold: var(--xm-gold);
+  --ink: var(--xm-cream);
+  --soft: var(--xm-soft);
+  --edge: var(--xm-gold-edge);
+  --panel: rgba(10, 42, 24, 0.9);
+  background: var(--xm-sky);
+  min-height: 100vh;
+}
+
+html[data-look="christmas"] .start-page main {
+  position: relative;
+  z-index: 2;
+}
+
+html[data-look="christmas"] .start-page h1 {
+  font-family: var(--xm-heading);
+  font-size: 3rem;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 18px rgba(242, 193, 78, 0.35);
+}
+
+html[data-look="christmas"] .start-page .step h2 {
+  font-family: var(--xm-heading);
+  font-size: 1.45rem;
+}
+
+html[data-look="christmas"] .start-page .button:not(.go) { background: var(--xm-red); }
+html[data-look="christmas"] .start-page .button:not(.go):hover { background: #bd2a3b; }

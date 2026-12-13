@@ -6,6 +6,8 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
+- 2026-12-13 V1 look switch + V2 Christmas look DONE (see Done). Committed + pushed by the
+  agent. Waiting on the user's check on the TV (Firefox, website). Then U2 / B3.
 - 2026-12-13 User: login "does not always register", stuck on previews. Solved: Firefox needs
   one click inside the Spotify player per site (see Done, P1). Waiting on the user: commit +
   Sync, then U2 (fix the 4 reported songs) → B3 bonus answer screen.
@@ -156,15 +158,8 @@ Recommended: V1 + V2 on the TV board, start page follows; host console colours o
 DECIDED (user, 2026-12-13): new look on the TV board + start page ONLY, with several looks to
 choose from, incl. a CHRISTMAS one (seasonal, wanted now).
 Plan:
-- [ ] V1 Look switch — S–M. Host console gets a "Look" menu (Setup / Spotify panel); the TV
-  board changes at once (sent with the game state like everything else) and remembers it.
-  Today's look stays as "Classic". Start page uses the last chosen look. Each look = its own
-  colours, font (bundled in the folder, free licence) and background. Check: pick a look on
-  the host → the TV board changes within a second, also after a reload.
-- [ ] V2 Christmas look — M. Dark green + deep red + warm gold, gentle falling snow behind
-  the board, tiles like wrapped presents / ornaments, a festive font for headings. Snow must
-  stay light (old TV laptops) and stop if the computer asks for less motion. Check: on the
-  TV from the sofa, scores + countdown readable, snow doesn't distract.
+- [x] V1 Look switch — DONE 2026-12-13 (see Done).
+- [x] V2 Christmas look — DONE 2026-12-13 (see Done).
 - [ ] V3 One year-round look — M. User picks: record shop / 70s game show / neon scoreboard /
   mixtape.
 - [ ] V4 TV-show moments for all looks — M. Tile flips open, answer stamps in, scores count
@@ -185,6 +180,16 @@ theme, board-only or more, now or after U2/B3.
   Up (214/250), Candle in the Wind (230/250), Come On Eileen (242/287).
 
 ## Done
+- [x] 2026-12-13 V1 + V2 Looks — "Look on the TV" menu in the host console's Board panel
+  (Classic / Christmas); sent with every update (commit() sets state.look) + remembered in the
+  browser (start page). Christmas: night-green sky + light snow behind the board (canvas,
+  ~30 fps, ≤110 flakes, still when "reduce motion"), red category banners + titles in Mountains
+  of Christmas (fonts/, Apache 2.0, licence included), tiles = green presents with a gold
+  ribbon, ★ marks the team up, red velvet clue box, candy-cane countdown; free tiles stay
+  green but lit/glowing; wrong red, done dark. Start page follows. Verified in VS Code's
+  browser: menu saves + sends the look; board switches both ways within a second; all tile
+  states distinct; clue box + candy cane; start page; no page errors. Save point before:
+  775a627. Not yet seen on a real TV (user check).
 - [x] 2026-12-13 P1 "Only previews" help — verified in VS Code's browser (not logged in, no
   DRM): sound check now says WHY (login not reaching the player, or protected music blocked)
   and lists browser-specific steps. Host console + checker show a red "only 30-second

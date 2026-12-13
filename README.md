@@ -38,4 +38,6 @@ A party music quiz for a TV. Teams pick a category and a number of points, a son
 | `quiz-spotify.js` | Plays the songs through Spotify's normal embedded player |
 | `spotify-links.js` | Which Spotify song belongs to each quiz song |
 | `spotify-times.js` | Answer moments moved to fit Spotify's version of a song |
+| `looks.css`, `quiz-looks.js` | The looks for the TV board and start page (Classic, Christmas), picked under "Look on the TV" in the host console |
+| `fonts/` | Mountains of Christmas by Tart Workshop, used by the Christmas look (Apache License 2.0, licence file included) |
 | `.github/` | Planning notes and the Copilot planner used to build it |
