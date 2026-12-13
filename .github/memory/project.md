@@ -160,11 +160,20 @@ planner chat.
   storage key `musikkQuizSpotify_look`. To add a look: add to QUIZ_LOOKS + a block in
   looks.css; keep tile-state meanings (green = open to all, red = wrong, dark = done) — so no
   red "unopened" tiles in any look. Look ids: classic, christmas, records, gameshow, neon,
-  mixtape. Christmas unwrap: board zoomClueFrom() adds .unwrapping + overlay .unwrap-wait for
-  UNWRAP_MS (750) before zooming, only on plain tiles; closeClue cancels it. Tiles carry
-  data-points (the unwrap paper halves show it via attr()). Animations ignore "reduce motion"
+  mixtape. Tile openings: QUIZ_LOOKS entries carry open {ms, parts, points}; board
+  zoomClueFrom() → tileOpening()/startOpening() adds .opening + span.look-part per part
+  (the `points` part gets the number) + overlay .open-wait for open.ms before zooming, only
+  on plain tiles; endOpening() removes them; closeClue cancels. Christmas paper halves = the
+  tile's ::before/::after (wrong/missed tiles use them for torn scraps). Test frames: call
+  startOpening() in the page, pause document.getAnimations() at a time, screenshot (real-time
+  screenshots of the hidden test tab take ~1 s each). paintDemo only resets the demo tile's
+  text when it changes (else it wipes the parts). Per-tile tear/break shapes:
+  quiz-looks.js quizTearShapes(seed) → custom properties (--tear-side/-corner, --rip-left/
+  -right, --tear-top/-body, --break-disc/-shard, --shard-move) set by quizApplyTears() in
+  buildBoard (seed = tile key) and on the demo tile; looks.css uses var(--x, fixed fallback). Animations ignore "reduce motion"
   on purpose: this PC reports it (Windows animation effects off), so respecting it hid them.
-  Tile variety: nth-child(4n+k) on .tile (the 5 .cat headers count as children too).
+  Tile variety: one style per column via tile data-col (= column % 5, set in buildBoard);
+  user found per-tile variety cluttered (2026-12-13).
   Board CSS gotcha: base .tile rules must use :not(.wrong/.done/.missed/.free/.empty) or they
   out-rank the state rules. The board re-reads the saved game every 150 ms — to test states,
   QuizSync.write() a changed copy (render() alone gets overwritten).

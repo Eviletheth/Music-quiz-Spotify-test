@@ -6,6 +6,33 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
+- 2026-12-13 V3f (NOT committed): user saw Record shop + Mixtape red tiles without decor —
+  only "missed" had it, red "wrong" tiles were plain. Now both red states get it (broken
+  record / torn-off note top), missed fainter, like Christmas. Verified in VS Code's browser.
+- 2026-12-13 V3e (NOT committed — user checks first): tears and breaks differ per tile —
+  Christmas scraps (strip down one side + corner scrap, sides/corners vary), Christmas paper
+  split line when opening, broken-record cracks/piece, Mixtape tear line. Same shape for a
+  tile every time (seeded by the tile's position). Verified in VS Code's browser (9 tiles per
+  look, all different; rip frame), no page errors.
+- 2026-12-13 V3d (NOT committed — user checks first): Record shop missed tiles = broken
+  record (jagged piece snapped out, knocked loose) on the faded red. Mixtape: opening now
+  tears the note off below its coloured top (tugged twice, rips, flutters away, 0.8 s;
+  replaces the pick-up); missed tiles keep only the torn top on the faded red. Verified in
+  VS Code's browser (board shots + frozen frames), no page errors.
+- 2026-12-13 V3c (NOT committed — user checks first): Christmas red tiles (wrong + missed)
+  keep torn scraps of their wrapping paper (+ ribbon) at the left edge and top-right corner,
+  fainter when missed. Every look now has an opening on fresh tiles: Record shop = the
+  record spins up faster and lifts out of its sleeve (0.95 s); 70s game show = marquee
+  lights flash twice, tile flips round (0.75 s); Neon = tube flickers then surges to full
+  glow (0.75 s); Mixtape = tape picked up off the pile, straightens, wobbles (0.65 s).
+  Verified in VS Code's browser: frames frozen mid-animation for each look; real opens
+  reach the clue with nothing left on the tile; no page errors. Classic has none.
+- 2026-12-13 V3b (NOT committed — user wants to see it first): one tile style per column in
+  Christmas / Record shop / Mixtape (5 styles: Christmas adds purple paper, Record shop an
+  olive sleeve, Mixtape a pink band) + Christmas unwrap in stages: wiggle → ribbon rolls in
+  (sides, then the long strip up into the bow) → bow + gift tag pop off → paper tears → glow
+  → clue (1.1 s, was 0.75). Verified in VS Code's browser (frames of each stage, parts
+  removed after, no page errors). Waiting on the user's look, then commit.
 - 2026-12-13 V3 four more looks + Christmas presents that unwrap DONE (see Done). Committed +
   pushed by the agent. Waiting on the user's check on the TV. Then U2 / B3.
 - 2026-12-13 V1 look switch + V2 Christmas look DONE (see Done). Committed + pushed by the

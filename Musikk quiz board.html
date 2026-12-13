@@ -180,7 +180,7 @@
   }
 
   .tile.hidden-for-zoom { opacity: 0; }
-  .overlay.unwrap-wait .clue-box { visibility: hidden; }
+  .overlay.open-wait .clue-box { visibility: hidden; }
 
   .waiting {
     position: fixed;
@@ -648,6 +648,7 @@
     const soundGate = document.getElementById('soundGate');
     const demoLayer = document.getElementById('demoLayer');
     const demoTileEl = document.getElementById('demoTile');
+    quizApplyTears(demoTileEl, 'demo');
     const demoCatEl = document.getElementById('demoCat');
     const demoScoresEl = document.getElementById('demoScores');
 
@@ -682,6 +683,9 @@
           tile.className = clue ? 'tile' : 'tile empty';
           tile.textContent = clue ? String(quizPoints(row)) : '';
           tile.dataset.points = tile.textContent;
+          // Looks with patterned tiles give each column its own pattern.
+          tile.dataset.col = String(cat % 5);
+          quizApplyTears(tile, quizTileKey(cat, row));
           boardEl.appendChild(tile);
           tileEls[quizTileKey(cat, row)] = tile;
         }
@@ -779,36 +783,60 @@
       zoomClueFrom(tileEls[key], animate);
     }
 
-    /* In the Christmas look a still-wrapped tile is unwrapped (looks.css)
-       before the clue box grows out of it. */
-    const UNWRAP_MS = 750;
-    let unwrapTimer = null;
+    /* Each look can play its own little opening on a fresh tile (looks.css)
+       before the clue box grows out of it: the present is unwrapped, the record
+       spins out of its sleeve, and so on. Set per look in QUIZ_LOOKS (open). */
+    let openingTimer = null;
+    let openingTile = null;
 
-    function unwrapsFirst(tile) {
-      if (!tile || document.documentElement.dataset.look !== 'christmas') return false;
-      return !tile.matches('.wrong, .free, .done, .missed, .empty, .unwrapping');
+    function tileOpening(tile) {
+      if (!tile || tile.matches('.wrong, .free, .done, .missed, .empty, .opening')) return null;
+      const look = QUIZ_LOOKS.find(function (l) { return l.id === document.documentElement.dataset.look; });
+      return (look && look.open) || null;
     }
 
-    function cancelUnwrap() {
-      if (!unwrapTimer) return false;
-      clearTimeout(unwrapTimer);
-      unwrapTimer = null;
-      overlayEl.classList.remove('unwrap-wait');
+    /* Parts that move on their own (the ribbon, the record) are added only while it plays. */
+    function startOpening(tile, open) {
+      (open.parts || []).forEach(function (name) {
+        const part = document.createElement('span');
+        part.className = 'look-part ' + name;
+        part.setAttribute('aria-hidden', 'true');
+        if (name === open.points) part.textContent = tile.dataset.points || '';
+        tile.appendChild(part);
+      });
+      tile.classList.add('opening');
+      openingTile = tile;
+    }
+
+    function endOpening(tile) {
+      if (!tile) return;
+      tile.classList.remove('opening');
+      tile.querySelectorAll('.look-part').forEach(function (part) { part.remove(); });
+      if (openingTile === tile) openingTile = null;
+    }
+
+    function cancelOpening() {
+      if (!openingTimer) return false;
+      clearTimeout(openingTimer);
+      openingTimer = null;
+      overlayEl.classList.remove('open-wait');
+      endOpening(openingTile);
       return true;
     }
 
     /* Grows the clue box out of the tile it belongs to. */
     function zoomClueFrom(tile, animate) {
-      cancelUnwrap();
-      if (animate && unwrapsFirst(tile)) {
-        overlayEl.classList.add('unwrap-wait');
-        tile.classList.add('unwrapping');
-        unwrapTimer = setTimeout(function () {
-          unwrapTimer = null;
-          overlayEl.classList.remove('unwrap-wait');
+      cancelOpening();
+      const open = animate ? tileOpening(tile) : null;
+      if (open) {
+        overlayEl.classList.add('open-wait');
+        startOpening(tile, open);
+        openingTimer = setTimeout(function () {
+          openingTimer = null;
+          overlayEl.classList.remove('open-wait');
           zoomClueFrom(tile, true);
-          tile.classList.remove('unwrapping');
-        }, UNWRAP_MS);
+          endOpening(tile);
+        }, open.ms);
         return;
       }
 
@@ -1053,15 +1081,16 @@
       const key = openKey;
       const tile = key === QUIZ_DEMO_KEY ? demoTileEl : tileEls[key];
       openKey = null;
-      // Closed before the present was unwrapped: no box to shrink back.
-      if (cancelUnwrap()) animate = false;
+      // Closed before the tile finished opening: no box to shrink back.
+      if (cancelOpening()) animate = false;
 
       function finish() {
         overlayEl.classList.remove('active', 'lit');
         clueBoxEl.style.transition = 'none';
         clueBoxEl.style.transform = 'none';
         clueBoxEl.classList.remove('zooming');
-        if (tile) tile.classList.remove('hidden-for-zoom', 'unwrapping');
+        if (tile) tile.classList.remove('hidden-for-zoom');
+        endOpening(tile);
       }
 
       paintRevealBox(null, false);
@@ -1190,8 +1219,11 @@
       const missed = !!tile.done && tile.awardedTo === null;
 
       demoCatEl.textContent = QUIZ_DEMO_CLUE.category;
-      demoTileEl.textContent = String(QUIZ_DEMO_CLUE.points);
-      demoTileEl.dataset.points = demoTileEl.textContent;
+      // Only when it changes, or it would wipe out the parts of an opening animation.
+      if (demoTileEl.dataset.points !== String(QUIZ_DEMO_CLUE.points)) {
+        demoTileEl.textContent = String(QUIZ_DEMO_CLUE.points);
+        demoTileEl.dataset.points = demoTileEl.textContent;
+      }
       demoTileEl.classList.toggle('done', !!tile.done && !missed);
       demoTileEl.classList.toggle('missed', missed);
       demoTileEl.classList.toggle('free', free);
