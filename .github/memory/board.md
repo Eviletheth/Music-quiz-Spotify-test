@@ -6,6 +6,8 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
+- 2026-12-13 V3 four more looks + Christmas presents that unwrap DONE (see Done). Committed +
+  pushed by the agent. Waiting on the user's check on the TV. Then U2 / B3.
 - 2026-12-13 V1 look switch + V2 Christmas look DONE (see Done). Committed + pushed by the
   agent. Waiting on the user's check on the TV (Firefox, website). Then U2 / B3.
 - 2026-12-13 User: login "does not always register", stuck on previews. Solved: Firefox needs
@@ -160,15 +162,13 @@ choose from, incl. a CHRISTMAS one (seasonal, wanted now).
 Plan:
 - [x] V1 Look switch — DONE 2026-12-13 (see Done).
 - [x] V2 Christmas look — DONE 2026-12-13 (see Done).
-- [ ] V3 One year-round look — M. User picks: record shop / 70s game show / neon scoreboard /
-  mixtape.
+- [x] V3 Year-round looks — DONE 2026-12-13: user said "add in some of the others" → all four
+  built (Record shop, 70s game show, Neon scoreboard, Mixtape) + Christmas presents unwrap.
 - [ ] V4 TV-show moments for all looks — M. Tile flips open, answer stamps in, scores count
   up, countdown ring/bar + "Time!", turn change slides.
 - Quick tells (S) go in V1: logo wordmark, tab icon, no ▶ arrows.
-Order suggested: V1 + V2 now (before Christmas), then U2 / B3, then V3 / V4.
-Waiting on: OK for that order, party date, which year-round look.
-Scope flag raised (styling was off-objective before the party test). Waiting on: which
-theme, board-only or more, now or after U2/B3.
+Order suggested: V1 + V2 now (before Christmas), then U2 / B3, then V4.
+Waiting on: party date.
 
 ## Next up — older
 - [ ] E6 Songs whose Spotify version differs in length from our mp3 (answer words may be
@@ -180,10 +180,25 @@ theme, board-only or more, now or after U2/B3.
   Up (214/250), Candle in the Wind (230/250), Come On Eileen (242/287).
 
 ## Done
+- [x] 2026-12-13 V3 More looks + unwrapping presents — host console menu now has 6 looks.
+  Record shop (warm black, tiles = records in coloured sleeves with the points on the label,
+  cream divider-card categories, Bebas Neue), 70s game show (brown sunburst, mustard
+  categories, striped tiles, Shrikhand), Neon scoreboard (black grid, pink-glow tiles,
+  turquoise Orbitron numbers), Mixtape (dark desk, ruled cassette labels with colour bands,
+  slightly crooked, masking-tape categories, Permanent Marker). Christmas: every tile its own
+  present (4 papers: green, blue with dots, gold, striped green; ribbon cross + bow; points
+  on a cream gift tag; no red paper since red = wrong); opening one wiggles it, the paper
+  tears in two and flies off, the box glows, then the question grows out (~0.75 s extra);
+  done tiles = empty dark boxes. Snow + unwrap now also run when Windows "animation effects"
+  are off (this PC has them off — unwrap was skipped at first). Verified in VS Code's
+  browser: unwrap captured mid-animation, clue opens after, closes cleanly (no leftover
+  classes); all 4 new looks on the board with done/missed/wrong/open-to-all tiles; clue box
+  in Neon + 70s; start page in all 4 (fixed Mixtape heading sitting beside its button); host
+  console menu lists all 6; no page errors. Fonts in fonts/ with licences (3× OFL, 1× Apache).
 - [x] 2026-12-13 V1 + V2 Looks — "Look on the TV" menu in the host console's Board panel
   (Classic / Christmas); sent with every update (commit() sets state.look) + remembered in the
   browser (start page). Christmas: night-green sky + light snow behind the board (canvas,
-  ~30 fps, ≤110 flakes, still when "reduce motion"), red category banners + titles in Mountains
+  ~30 fps, ≤110 flakes; moves even with "reduce motion" since V3), red category banners + titles in Mountains
   of Christmas (fonts/, Apache 2.0, licence included), tiles = green presents with a gold
   ribbon, ★ marks the team up, red velvet clue box, candy-cane countdown; free tiles stay
   green but lit/glowing; wrong red, done dark. Start page follows. Verified in VS Code's

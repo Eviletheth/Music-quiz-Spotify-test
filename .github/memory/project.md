@@ -158,7 +158,13 @@ planner chat.
   Host console: #lookSelect in the Board panel; commit() always sets state.look; host console
   itself never changes look. Board: quizLookApply(state.look || saved) in render(). Browser
   storage key `musikkQuizSpotify_look`. To add a look: add to QUIZ_LOOKS + a block in
-  looks.css; keep tile-state meanings (green = open to all, red = wrong, dark = done).
+  looks.css; keep tile-state meanings (green = open to all, red = wrong, dark = done) — so no
+  red "unopened" tiles in any look. Look ids: classic, christmas, records, gameshow, neon,
+  mixtape. Christmas unwrap: board zoomClueFrom() adds .unwrapping + overlay .unwrap-wait for
+  UNWRAP_MS (750) before zooming, only on plain tiles; closeClue cancels it. Tiles carry
+  data-points (the unwrap paper halves show it via attr()). Animations ignore "reduce motion"
+  on purpose: this PC reports it (Windows animation effects off), so respecting it hid them.
+  Tile variety: nth-child(4n+k) on .tile (the 5 .cat headers count as children too).
   Board CSS gotcha: base .tile rules must use :not(.wrong/.done/.missed/.free/.empty) or they
   out-rank the state rules. The board re-reads the saved game every 150 ms — to test states,
   QuizSync.write() a changed copy (render() alone gets overwritten).
@@ -217,6 +223,7 @@ planner chat.
   finder's tools (play window, nudge, word pop-up, verdicts, keys) + a lyric sheet that
   highlights the answer word so a click snaps to it. No automatic lyric/whisper search.
 - 2026-12-13: New look only on the TV board + start page (host console stays). Several looks
-  to choose from (host picks), incl. a Christmas one.
+  to choose from (host picks), incl. a Christmas one. Later same day: add the other four ideas
+  too, and Christmas tiles = individual presents that unwrap when opened.
 - 2026-10-26: In the main quiz, clips start from the song's beginning anyway, so the ~0.1 s
   blip before a jump doesn't matter for clips (only the answer moment jumps).

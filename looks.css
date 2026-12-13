@@ -9,6 +9,34 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('fonts/BebasNeue-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Shrikhand';
+  src: url('fonts/Shrikhand-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  src: url('fonts/Orbitron-Variable.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('fonts/PermanentMarker-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
 #quizSnow {
   position: fixed;
   inset: 0;
@@ -88,21 +116,102 @@ html[data-look="christmas"] .tv-board .cat {
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
-/* An unopened tile is a wrapped present with a gold ribbon. */
-html[data-look="christmas"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
-  background:
-    linear-gradient(90deg, transparent calc(50% - 4px), rgba(242, 193, 78, 0.8) calc(50% - 4px),
-      rgba(242, 193, 78, 0.8) calc(50% + 4px), transparent calc(50% + 4px)),
-    linear-gradient(180deg, var(--xm-pine), var(--xm-pine-dark));
-  border-color: var(--xm-gold-edge);
-  color: var(--xm-cream);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 0, 0, 0.7);
+/* Every unopened tile is its own present: four wrapping papers, a ribbon
+   cross with a bow, and the points on a gift tag. No red paper, since red
+   means a wrong guess. */
+html[data-look="christmas"] .tv-board .tile {
+  --paper: linear-gradient(180deg, #1d6b40, #0e3f25);
+  --ribbon: var(--xm-gold);
+  --wrap:
+    radial-gradient(ellipse 0.3em 0.17em at calc(50% - 0.27em) 0.3em, var(--ribbon) 90%, transparent 100%),
+    radial-gradient(ellipse 0.3em 0.17em at calc(50% + 0.27em) 0.3em, var(--ribbon) 90%, transparent 100%),
+    radial-gradient(circle 0.7em at 50% 52%, var(--xm-cream) 95%, transparent 100%),
+    linear-gradient(90deg, transparent calc(50% - 5px), var(--ribbon) calc(50% - 5px) calc(50% + 5px), transparent calc(50% + 5px)),
+    linear-gradient(180deg, transparent calc(52% - 5px), var(--ribbon) calc(52% - 5px) calc(52% + 5px), transparent calc(52% + 5px)),
+    var(--paper);
 }
 
-/* Unwrapped. */
+html[data-look="christmas"] .tv-board .tile:nth-child(4n+2) {
+  --paper:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #213a7a, #111f4a);
+  --ribbon: #e3e9f2;
+}
+
+html[data-look="christmas"] .tv-board .tile:nth-child(4n+3) {
+  --paper: linear-gradient(180deg, #dcae42, #a5761c);
+  --ribbon: #14603a;
+}
+
+html[data-look="christmas"] .tv-board .tile:nth-child(4n) {
+  --paper: repeating-linear-gradient(135deg, #1d7044 0 14px, #13502f 14px 28px);
+  --ribbon: #c8283b;
+}
+
+html[data-look="christmas"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  background: var(--wrap);
+  border-color: var(--xm-gold-edge);
+  color: #3a0d14;
+  text-shadow: none;
+}
+
+/* Opening a present: it wiggles, the paper tears in two and flies off,
+   and the open box glows before the clue grows out of it. */
+html[data-look="christmas"] .tv-board .tile.unwrapping:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  position: relative;
+  z-index: 5;
+  background: radial-gradient(ellipse at 50% 45%, rgba(255, 214, 120, 0.85), rgba(242, 193, 78, 0.15) 55%, transparent 75%), #04110a;
+  color: transparent;
+  animation: xm-wiggle 0.75s ease-out both;
+}
+
+html[data-look="christmas"] .tv-board .tile.unwrapping::before,
+html[data-look="christmas"] .tv-board .tile.unwrapping::after {
+  content: attr(data-points);
+  position: absolute;
+  inset: -1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--xm-gold-edge);
+  border-radius: inherit;
+  background: var(--wrap);
+  color: #3a0d14;
+}
+
+html[data-look="christmas"] .tv-board .tile.unwrapping::before {
+  clip-path: inset(0 50% 0 0);
+  animation: xm-paper-left 0.75s ease-in both;
+}
+
+html[data-look="christmas"] .tv-board .tile.unwrapping::after {
+  clip-path: inset(0 0 0 50%);
+  animation: xm-paper-right 0.75s ease-in both;
+}
+
+@keyframes xm-wiggle {
+  0% { transform: none; }
+  12% { transform: rotate(-4deg) scale(1.05); }
+  24% { transform: rotate(4deg) scale(1.08); }
+  36% { transform: rotate(-3deg) scale(1.08); }
+  46%, 100% { transform: scale(1.08); }
+}
+
+@keyframes xm-paper-left {
+  0%, 44% { transform: none; opacity: 1; }
+  100% { transform: translate(-60%, -30%) rotate(-30deg); opacity: 0; }
+}
+
+@keyframes xm-paper-right {
+  0%, 44% { transform: none; opacity: 1; }
+  100% { transform: translate(60%, -30%) rotate(30deg); opacity: 0; }
+}
+
+/* Unwrapped: an empty open box. */
 html[data-look="christmas"] .tv-board .tile.done {
   background: #04110a;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(201, 164, 58, 0.22);
+  box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.75);
   color: rgba(242, 193, 78, 0.16);
 }
 
@@ -180,3 +289,635 @@ html[data-look="christmas"] .start-page .step h2 {
 
 html[data-look="christmas"] .start-page .button:not(.go) { background: var(--xm-red); }
 html[data-look="christmas"] .start-page .button:not(.go):hover { background: #bd2a3b; }
+
+/* ======================= Record shop =======================
+   Warm black and cream, every tile a record in its sleeve with the points
+   on the label, categories like the divider cards in a record bin. */
+
+html[data-look="records"] {
+  --rs-black: #14100c;
+  --rs-cream: #f1e4c8;
+  --rs-orange: #e8742c;
+  --rs-soft: #cbb99a;
+  --rs-sky: radial-gradient(ellipse at 50% -20%, #3a2a1c 0%, var(--rs-black) 65%);
+  --rs-font: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+}
+
+html[data-look="records"] .tv-board {
+  --gold: var(--rs-orange);
+  --ink: var(--rs-cream);
+  --soft: var(--rs-soft);
+  --tile-edge: #5a4633;
+  background: var(--rs-sky);
+}
+
+html[data-look="records"] .tv-board h1 {
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+  letter-spacing: 0.08em;
+  color: var(--rs-cream);
+}
+
+html[data-look="records"] .tv-board .team {
+  background: rgba(30, 22, 16, 0.92);
+  border-color: #5a4633;
+}
+
+html[data-look="records"] .tv-board .team.up {
+  background: rgba(232, 116, 44, 0.22);
+  border-color: var(--rs-orange);
+  box-shadow: 0 0 18px rgba(232, 116, 44, 0.5), 0 0 0 2px var(--rs-orange);
+}
+
+html[data-look="records"] .tv-board .team-score {
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+
+html[data-look="records"] .tv-board .cat {
+  background: var(--rs-cream);
+  border-color: #b9a47c;
+  border-radius: 8px 8px 2px 2px;
+  color: var(--rs-black);
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 2.1vw, 2rem);
+  letter-spacing: 0.06em;
+}
+
+html[data-look="records"] .tv-board .tile {
+  --sleeve: #2f6f6a;
+  --label: var(--rs-orange);
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4.6vw, 3.9rem);
+}
+
+html[data-look="records"] .tv-board .tile:nth-child(4n+2) { --sleeve: #c9922f; --label: var(--rs-cream); }
+html[data-look="records"] .tv-board .tile:nth-child(4n+3) { --sleeve: #d9c9a5; }
+html[data-look="records"] .tv-board .tile:nth-child(4n) { --sleeve: #3b3f6b; }
+
+html[data-look="records"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  background:
+    radial-gradient(circle 0.62em, var(--label) 94%, #0b0b0b 97%, transparent 100%),
+    radial-gradient(circle closest-side, transparent 92%, var(--sleeve) 93%),
+    conic-gradient(transparent 0 8%, rgba(255, 255, 255, 0.09) 13%, transparent 18% 58%, rgba(255, 255, 255, 0.09) 63%, transparent 68%),
+    repeating-radial-gradient(circle, #1b1b1b 0 2px, #0d0d0d 2px 4px);
+  border-color: #5a4633;
+  color: var(--rs-black);
+  text-shadow: none;
+}
+
+html[data-look="records"] .tv-board .tile.done {
+  background: #0d0a07;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 116, 44, 0.18);
+}
+
+html[data-look="records"] .tv-board .tile.wrong { color: var(--rs-cream); }
+
+html[data-look="records"] .tv-board .overlay.lit { background: rgba(10, 7, 4, 0.86); }
+
+html[data-look="records"] .tv-board .clue-box:not(.free):not(.trivia) {
+  background: linear-gradient(180deg, #2e2219, #1a130d);
+}
+
+html[data-look="records"] .tv-board .clue-box:not(.free):not(.trivia):not(.answered) {
+  border-color: var(--rs-orange);
+}
+
+html[data-look="records"] .tv-board .clue-question {
+  font-family: var(--rs-font);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+html[data-look="records"] .tv-board .timer-line:not(.guess):not(.paused) .fill {
+  background: linear-gradient(90deg, var(--rs-cream), var(--rs-orange));
+}
+
+html[data-look="records"] .tv-board .waiting,
+html[data-look="records"] .tv-board .demo-layer {
+  background: var(--rs-sky);
+}
+
+html[data-look="records"] .tv-board .waiting h2 {
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: clamp(3rem, 10vw, 7rem);
+  letter-spacing: 0.08em;
+}
+
+html[data-look="records"] .tv-board .demo-mark { font-family: var(--rs-font); font-size: clamp(1rem, 2vw, 1.5rem); }
+
+html[data-look="records"] .start-page {
+  --gold: var(--rs-orange);
+  --ink: var(--rs-cream);
+  --soft: var(--rs-soft);
+  --edge: #4a3a2a;
+  --panel: rgba(34, 26, 19, 0.95);
+  background: var(--rs-sky);
+  min-height: 100vh;
+}
+
+html[data-look="records"] .start-page h1 {
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: 3.4rem;
+  letter-spacing: 0.06em;
+  color: var(--rs-cream);
+}
+
+html[data-look="records"] .start-page .step h2 {
+  font-family: var(--rs-font);
+  font-weight: 400;
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+}
+
+html[data-look="records"] .start-page .button:not(.go) { background: var(--rs-cream); color: var(--rs-black); }
+html[data-look="records"] .start-page .button:not(.go):hover { background: #fff3da; }
+html[data-look="records"] .start-page .button.go:hover { background: #f58e4f; }
+
+/* ======================= 70s game show =======================
+   Brown sunburst, mustard and orange stripes, chunky retro letters. */
+
+html[data-look="gameshow"] {
+  --gs-dark: #1f0f05;
+  --gs-mustard: #f2b134;
+  --gs-orange: #e2771f;
+  --gs-cream: #fff1d6;
+  --gs-stripes: linear-gradient(180deg, var(--gs-orange) 0 7px, var(--gs-mustard) 7px 13px, var(--gs-cream) 13px 16px, transparent 16px);
+  --gs-sky:
+    radial-gradient(ellipse at 50% 0%, transparent 25%, rgba(20, 8, 2, 0.88) 90%),
+    repeating-conic-gradient(from 0deg at 50% 0%, #4d2810 0 6deg, #3a1d0b 6deg 12deg);
+  --gs-font: 'Shrikhand', 'Cooper Black', Georgia, serif;
+  --gs-shadow: 3px 3px 0 #b4501a, 6px 6px 0 #5e2a0e;
+}
+
+html[data-look="gameshow"] .tv-board {
+  --gold: var(--gs-mustard);
+  --ink: var(--gs-cream);
+  --soft: #e3c9a0;
+  --tile-edge: #8a5426;
+  background: var(--gs-sky);
+}
+
+html[data-look="gameshow"] .tv-board h1 {
+  font-family: var(--gs-font);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3.4vw, 3rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: var(--gs-shadow);
+}
+
+html[data-look="gameshow"] .tv-board .team {
+  background: rgba(42, 20, 8, 0.92);
+  border: 2px solid #7a4520;
+  border-radius: 16px;
+}
+
+html[data-look="gameshow"] .tv-board .team.up {
+  background: rgba(226, 119, 31, 0.3);
+  border-color: var(--gs-mustard);
+  box-shadow: 0 0 18px rgba(242, 177, 52, 0.5);
+}
+
+html[data-look="gameshow"] .tv-board .team-score {
+  font-family: var(--gs-font);
+  font-weight: 400;
+  text-shadow: 2px 2px 0 #5e2a0e;
+}
+
+html[data-look="gameshow"] .tv-board .cat {
+  background: linear-gradient(180deg, var(--gs-mustard), #d99a22);
+  border: 2px solid var(--gs-cream);
+  border-radius: 14px;
+  color: #3b1f0d;
+  font-family: var(--gs-font);
+  font-weight: 400;
+  font-size: clamp(0.95rem, 1.9vw, 1.8rem);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+html[data-look="gameshow"] .tv-board .tile {
+  border-width: 2px;
+  border-radius: 14px;
+  font-family: var(--gs-font);
+  font-weight: 400;
+}
+
+html[data-look="gameshow"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  background: var(--gs-stripes), linear-gradient(180deg, #6e3d1b, #46240e);
+  color: var(--gs-mustard);
+  text-shadow: 3px 3px 0 var(--gs-dark);
+}
+
+html[data-look="gameshow"] .tv-board .tile.done {
+  background: #1c0d05;
+  border-color: rgba(255, 241, 214, 0.08);
+  color: rgba(242, 177, 52, 0.14);
+}
+
+html[data-look="gameshow"] .tv-board .tile.wrong { color: var(--gs-cream); }
+
+html[data-look="gameshow"] .tv-board .overlay.lit { background: rgba(20, 8, 2, 0.86); }
+
+html[data-look="gameshow"] .tv-board .clue-box {
+  border-width: 3px;
+  border-radius: 28px;
+}
+
+html[data-look="gameshow"] .tv-board .clue-box:not(.free):not(.trivia) {
+  background:
+    linear-gradient(180deg, var(--gs-orange) 0 12px, var(--gs-mustard) 12px 22px, var(--gs-cream) 22px 27px, transparent 27px),
+    linear-gradient(180deg, #5a2f12, #2e1608);
+}
+
+html[data-look="gameshow"] .tv-board .clue-box:not(.free):not(.trivia):not(.answered) {
+  border-color: var(--gs-mustard);
+}
+
+html[data-look="gameshow"] .tv-board .clue-question {
+  font-family: var(--gs-font);
+  font-weight: 400;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+html[data-look="gameshow"] .tv-board .timer-line:not(.guess):not(.paused) .fill {
+  background: repeating-linear-gradient(90deg, var(--gs-mustard) 0 18px, var(--gs-orange) 18px 36px);
+}
+
+html[data-look="gameshow"] .tv-board .waiting,
+html[data-look="gameshow"] .tv-board .demo-layer {
+  background: var(--gs-sky);
+}
+
+html[data-look="gameshow"] .tv-board .waiting h2 {
+  font-family: var(--gs-font);
+  font-weight: 400;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: var(--gs-shadow);
+}
+
+html[data-look="gameshow"] .tv-board .demo-mark { font-family: var(--gs-font); letter-spacing: 0.08em; text-transform: none; }
+
+html[data-look="gameshow"] .start-page {
+  --gold: var(--gs-mustard);
+  --ink: var(--gs-cream);
+  --soft: #e3c9a0;
+  --edge: #7a4520;
+  --panel: rgba(42, 20, 8, 0.93);
+  background: var(--gs-sky);
+  min-height: 100vh;
+}
+
+html[data-look="gameshow"] .start-page .step {
+  border-width: 2px;
+  border-radius: 18px;
+  background: var(--gs-stripes), var(--panel);
+  padding-top: 26px;
+}
+
+html[data-look="gameshow"] .start-page h1 {
+  font-family: var(--gs-font);
+  font-weight: 400;
+  font-size: 3rem;
+  text-shadow: var(--gs-shadow);
+}
+
+html[data-look="gameshow"] .start-page .step h2 {
+  font-family: var(--gs-font);
+  font-weight: 400;
+  font-size: 1.4rem;
+}
+
+html[data-look="gameshow"] .start-page .button:not(.go) { background: var(--gs-orange); }
+html[data-look="gameshow"] .start-page .button:not(.go):hover { background: #f08a36; }
+
+/* ======================= Neon scoreboard =======================
+   Black with pink and turquoise glow, digital-style numbers. */
+
+html[data-look="neon"] {
+  --ne-pink: #ff3ea5;
+  --ne-cyan: #2de2ff;
+  --ne-sky:
+    linear-gradient(rgba(45, 226, 255, 0.06) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(45, 226, 255, 0.06) 1px, transparent 1px) 0 0 / 44px 44px,
+    radial-gradient(ellipse at 50% 0%, #1d0b33 0%, #05040b 70%);
+  --ne-font: 'Orbitron', 'Segoe UI', Arial, sans-serif;
+}
+
+html[data-look="neon"] .tv-board {
+  --gold: var(--ne-cyan);
+  --ink: #f5f0ff;
+  --soft: #a99cc9;
+  --tile-edge: var(--ne-pink);
+  background: var(--ne-sky);
+}
+
+html[data-look="neon"] .tv-board h1 {
+  font-family: var(--ne-font);
+  font-weight: 800;
+  color: var(--ne-pink);
+  text-shadow: 0 0 6px var(--ne-pink), 0 0 22px var(--ne-pink);
+}
+
+html[data-look="neon"] .tv-board .team {
+  background: rgba(10, 6, 20, 0.92);
+  border-color: rgba(45, 226, 255, 0.45);
+}
+
+html[data-look="neon"] .tv-board .team.up {
+  background: rgba(255, 62, 165, 0.12);
+  border-color: var(--ne-pink);
+  box-shadow: 0 0 18px var(--ne-pink), 0 0 0 1px var(--ne-pink);
+}
+
+html[data-look="neon"] .tv-board .team.up .team-name { color: var(--ne-pink); }
+
+html[data-look="neon"] .tv-board .team-score {
+  font-family: var(--ne-font);
+  font-weight: 800;
+  text-shadow: 0 0 10px var(--ne-cyan);
+}
+
+html[data-look="neon"] .tv-board .cat {
+  background: rgba(10, 6, 20, 0.85);
+  border-color: var(--ne-cyan);
+  box-shadow: 0 0 10px rgba(45, 226, 255, 0.45), inset 0 0 10px rgba(45, 226, 255, 0.25);
+  color: var(--ne-cyan);
+  font-family: var(--ne-font);
+  font-size: clamp(0.65rem, 1.15vw, 1.05rem);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 8px var(--ne-cyan);
+}
+
+html[data-look="neon"] .tv-board .tile {
+  border-width: 2px;
+  font-family: var(--ne-font);
+  font-weight: 800;
+}
+
+html[data-look="neon"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  background: rgba(8, 5, 16, 0.92);
+  box-shadow: 0 0 12px rgba(255, 62, 165, 0.55), inset 0 0 14px rgba(255, 62, 165, 0.3);
+  color: #d8f9ff;
+  text-shadow: 0 0 6px var(--ne-cyan), 0 0 18px var(--ne-cyan);
+}
+
+html[data-look="neon"] .tv-board .tile.done {
+  background: #040308;
+  border-color: rgba(255, 62, 165, 0.14);
+  color: rgba(45, 226, 255, 0.13);
+  text-shadow: none;
+}
+
+html[data-look="neon"] .tv-board .tile.wrong {
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 70, 70, 0.6);
+}
+
+html[data-look="neon"] .tv-board .tile.free { box-shadow: 0 0 16px rgba(90, 255, 160, 0.7); }
+
+html[data-look="neon"] .tv-board .overlay.lit { background: rgba(2, 1, 6, 0.88); }
+
+html[data-look="neon"] .tv-board .clue-box:not(.free):not(.trivia) {
+  background: rgba(8, 5, 16, 0.97);
+}
+
+html[data-look="neon"] .tv-board .clue-box:not(.free):not(.trivia):not(.answered) {
+  border-color: var(--ne-pink);
+  box-shadow: 0 0 30px rgba(255, 62, 165, 0.55), inset 0 0 30px rgba(255, 62, 165, 0.18);
+}
+
+html[data-look="neon"] .tv-board .clue-question {
+  font-family: var(--ne-font);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 5.2vw, 4.4rem);
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+}
+
+html[data-look="neon"] .tv-board .timer-line:not(.guess):not(.paused) .fill {
+  background: linear-gradient(90deg, var(--ne-pink), var(--ne-cyan));
+  box-shadow: 0 0 12px var(--ne-cyan);
+}
+
+html[data-look="neon"] .tv-board .waiting,
+html[data-look="neon"] .tv-board .demo-layer {
+  background: var(--ne-sky);
+}
+
+html[data-look="neon"] .tv-board .waiting h2 {
+  font-family: var(--ne-font);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 7vw, 5rem);
+  color: var(--ne-pink);
+  text-shadow: 0 0 8px var(--ne-pink), 0 0 30px var(--ne-pink);
+}
+
+html[data-look="neon"] .tv-board .demo-mark { font-family: var(--ne-font); color: var(--ne-pink); }
+
+html[data-look="neon"] .start-page {
+  --gold: var(--ne-cyan);
+  --ink: #f5f0ff;
+  --soft: #a99cc9;
+  --edge: rgba(255, 62, 165, 0.55);
+  --panel: rgba(12, 8, 24, 0.93);
+  background: var(--ne-sky);
+  min-height: 100vh;
+}
+
+html[data-look="neon"] .start-page .step { box-shadow: 0 0 14px rgba(255, 62, 165, 0.25); }
+
+html[data-look="neon"] .start-page h1 {
+  font-family: var(--ne-font);
+  font-weight: 800;
+  color: var(--ne-pink);
+  text-shadow: 0 0 6px var(--ne-pink), 0 0 22px var(--ne-pink);
+}
+
+html[data-look="neon"] .start-page .step h2 {
+  font-family: var(--ne-font);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+html[data-look="neon"] .start-page .button:not(.go) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ne-cyan), 0 0 10px rgba(45, 226, 255, 0.4);
+  color: var(--ne-cyan);
+}
+
+html[data-look="neon"] .start-page .button:not(.go):hover { background: rgba(45, 226, 255, 0.12); }
+html[data-look="neon"] .start-page .button.go { background: var(--ne-pink); color: #fff; box-shadow: 0 0 14px var(--ne-pink); }
+html[data-look="neon"] .start-page .button.go:hover { background: #ff63b6; }
+
+/* ======================= Mixtape =======================
+   Handwritten cassette labels on a dark desk, categories on masking tape. */
+
+html[data-look="mixtape"] {
+  --mx-paper: #f3ead3;
+  --mx-ink: #1d2240;
+  --mx-tape: rgba(230, 217, 168, 0.94);
+  --mx-yellow: #ffd24a;
+  --mx-sky: radial-gradient(ellipse at 50% 0%, #363a45 0%, #1a1c21 75%);
+  --mx-font: 'Permanent Marker', 'Comic Sans MS', cursive;
+}
+
+html[data-look="mixtape"] .tv-board {
+  --gold: var(--mx-yellow);
+  --ink: #f6f1e3;
+  --soft: #b8b2a3;
+  --tile-edge: #c9bd99;
+  background: var(--mx-sky);
+}
+
+html[data-look="mixtape"] .tv-board h1 {
+  font-family: var(--mx-font);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.2vw, 2.8rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #f6f1e3;
+  transform: rotate(-1.5deg);
+}
+
+html[data-look="mixtape"] .tv-board .team {
+  background: #2d3039;
+  border-color: #4a4e59;
+}
+
+html[data-look="mixtape"] .tv-board .team.up {
+  background: rgba(255, 210, 74, 0.16);
+  border-color: var(--mx-yellow);
+}
+
+html[data-look="mixtape"] .tv-board .team-score {
+  font-family: var(--mx-font);
+  font-weight: 400;
+}
+
+html[data-look="mixtape"] .tv-board .cat {
+  background: var(--mx-tape);
+  border-color: transparent;
+  border-radius: 2px;
+  color: var(--mx-ink);
+  font-family: var(--mx-font);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.8vw, 1.7rem);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transform: rotate(-1deg);
+}
+
+html[data-look="mixtape"] .tv-board .cat:nth-child(even) { transform: rotate(1deg); }
+
+html[data-look="mixtape"] .tv-board .tile {
+  --stripe: #f08a3c;
+  border-radius: 4px;
+  font-family: var(--mx-font);
+  font-weight: 400;
+  transform: rotate(0.8deg);
+}
+
+html[data-look="mixtape"] .tv-board .tile:nth-child(3n) { transform: rotate(-1.2deg); }
+html[data-look="mixtape"] .tv-board .tile:nth-child(3n+1) { transform: rotate(-0.3deg); }
+html[data-look="mixtape"] .tv-board .tile:nth-child(4n+2) { --stripe: #3aa6a0; }
+html[data-look="mixtape"] .tv-board .tile:nth-child(4n+3) { --stripe: #f2c84b; }
+html[data-look="mixtape"] .tv-board .tile:nth-child(4n) { --stripe: #4f7fd1; }
+
+html[data-look="mixtape"] .tv-board .tile:not(.wrong):not(.done):not(.missed):not(.free):not(.empty) {
+  background:
+    linear-gradient(180deg, var(--stripe) 0 16%, transparent 16%),
+    repeating-linear-gradient(180deg, transparent 0 calc(0.9em - 2px), rgba(29, 34, 64, 0.16) calc(0.9em - 2px) 0.9em),
+    var(--mx-paper);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.45);
+  color: var(--mx-ink);
+  text-shadow: none;
+}
+
+html[data-look="mixtape"] .tv-board .tile.done {
+  background: #17191e;
+  border-color: rgba(255, 255, 255, 0.06);
+  color: rgba(243, 234, 211, 0.12);
+}
+
+html[data-look="mixtape"] .tv-board .tile.wrong { color: #fff; }
+
+html[data-look="mixtape"] .tv-board .overlay.lit { background: rgba(10, 11, 14, 0.86); }
+
+html[data-look="mixtape"] .tv-board .clue-box:not(.free):not(.trivia) {
+  background: linear-gradient(180deg, #2f333c, #22252c);
+}
+
+html[data-look="mixtape"] .tv-board .clue-box:not(.free):not(.trivia):not(.answered) {
+  border-color: #c9bd99;
+}
+
+html[data-look="mixtape"] .tv-board .clue-question {
+  font-family: var(--mx-font);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+html[data-look="mixtape"] .tv-board .timer-line:not(.guess):not(.paused) .fill {
+  background: linear-gradient(90deg, var(--mx-yellow), #f08a3c);
+}
+
+html[data-look="mixtape"] .tv-board .waiting,
+html[data-look="mixtape"] .tv-board .demo-layer {
+  background: var(--mx-sky);
+}
+
+html[data-look="mixtape"] .tv-board .waiting h2 {
+  font-family: var(--mx-font);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 8vw, 6rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transform: rotate(-2deg);
+}
+
+html[data-look="mixtape"] .tv-board .demo-mark { font-family: var(--mx-font); letter-spacing: 0.1em; text-transform: none; }
+
+html[data-look="mixtape"] .start-page {
+  --gold: var(--mx-yellow);
+  --ink: #f6f1e3;
+  --soft: #b8b2a3;
+  --edge: #4a4e59;
+  --panel: #2d3039;
+  background: var(--mx-sky);
+  min-height: 100vh;
+}
+
+html[data-look="mixtape"] .start-page h1 {
+  font-family: var(--mx-font);
+  font-weight: 400;
+  font-size: 2.8rem;
+  color: #f6f1e3;
+  transform: rotate(-1.5deg);
+  transform-origin: left center;
+}
+
+html[data-look="mixtape"] .start-page .step h2 {
+  display: table;
+  padding: 2px 12px;
+  background: var(--mx-tape);
+  color: var(--mx-ink);
+  font-family: var(--mx-font);
+  font-weight: 400;
+  font-size: 1.2rem;
+  transform: rotate(-1deg);
+}
+
+html[data-look="mixtape"] .start-page .step h2 span { color: #b4501a; }
+html[data-look="mixtape"] .start-page .button:not(.go) { background: #3aa6a0; }
+html[data-look="mixtape"] .start-page .button:not(.go):hover { background: #48bdb6; }

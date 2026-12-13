@@ -6,7 +6,11 @@
 
 const QUIZ_LOOKS = [
   { id: 'classic', name: 'Classic', snow: false },
-  { id: 'christmas', name: 'Christmas', snow: true }
+  { id: 'christmas', name: 'Christmas', snow: true },
+  { id: 'records', name: 'Record shop', snow: false },
+  { id: 'gameshow', name: '70s game show', snow: false },
+  { id: 'neon', name: 'Neon scoreboard', snow: false },
+  { id: 'mixtape', name: 'Mixtape', snow: false }
 ];
 
 const QUIZ_LOOK_STORE = 'musikkQuizSpotify_look';
@@ -30,8 +34,9 @@ function quizLookApply(id) {
   quizSnow(look.snow);
 }
 
-/* Light snowfall behind the page. Kept small so an old laptop on the TV copes,
-   and it stands still when the computer asks for less motion. */
+/* Light snowfall behind the page. Kept small so an old laptop on the TV copes.
+   It falls even when Windows has animations turned off: the host chose this
+   look, and the board's other movement ignores that setting too. */
 function quizSnow(on) {
   let snow = quizSnow.state;
   if (!on) {
@@ -54,12 +59,6 @@ function quizSnow(on) {
   quizSnowSize(snow);
   if (snow.on) return;
   snow.on = true;
-
-  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (still) {
-    quizSnowDraw(snow);
-    return;
-  }
 
   snow.last = performance.now();
   (function frame(now) {
