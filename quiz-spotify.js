@@ -75,7 +75,8 @@ function quizSpotifyPreviewSteps(drm) {
   }
   steps.push('Log in at open.spotify.com in this same browser, with the Premium account, in a normal window (not a private / incognito one).');
   if (browser === 'firefox') {
-    steps.push('Click the shield icon to the left of the web address and switch off Enhanced Tracking Protection for this site. Otherwise Firefox hides your Spotify login from the player on this page.');
+    steps.push('Let Spotify\u2019s player see your login: in the small Spotify player on this page, click the song\u2019s name (or \u201cGet Spotify\u201d / \u201cGet Premium\u201d if it shows). Spotify opens in a new tab or the app. Click once in that tab, then come back. Firefox remembers this for this site for 30 days, and each quiz you play renews it. The website and a double-clicked file count as two different sites.');
+    steps.push('Still previews? Click the shield icon to the left of the web address and switch off Enhanced Tracking Protection for this site.');
     if (location.protocol === 'file:') {
       steps.push('No shield? Pages opened by double-click may not have one. Use the website instead: https://eviletheth.github.io/Music-quiz-Spotify-test/');
     }
@@ -299,7 +300,10 @@ function quizSpotifyPlayer(container, options) {
       previewNote.style.cssText = 'display:none;margin-bottom:6px;padding:8px 10px;border-radius:10px;' +
         'background:#3a1414;border:1px solid #e0574f;color:#ffc4bf;font-size:13px;line-height:1.35;';
       previewNote.innerHTML = 'Spotify is only playing <strong>30-second previews</strong>. ' +
-        'Run the sound check on the <a href="index.html" target="_blank" rel="noopener" style="color:#fff">start page</a> to see how to fix it.';
+        (quizSpotifyBrowser() === 'firefox'
+          ? 'Quick fix: click the song\u2019s name (or \u201cGet Spotify\u201d) in this player, click once in the Spotify tab that opens, then reload this page. More help: the sound check on the '
+          : 'Run the sound check on the ') +
+        '<a href="index.html" target="_blank" rel="noopener" style="color:#fff">start page</a>.';
       box.appendChild(previewNote);
     }
     const holder = document.createElement('div');

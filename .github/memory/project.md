@@ -79,6 +79,9 @@ planner chat.
 - Gotcha (2026-11-29): pressing Commit with an EMPTY message box makes VS Code open a
   "COMMIT_EDITMSG" tab and wait ("just working") until that tab is filled in, saved and
   closed. Always type a message (or press ✨) before Commit. Remote is named `Origin`.
+- GitHub Pages sends files with `Cache-Control: max-age=600`: after Sync the site can show the
+  OLD version for up to ~10 min in a browser that opened it before → Ctrl+Shift+R (hard
+  reload). Check what's live: fetch the file from the github.io address and look for new text.
 - The old test pages stay on the PC but are kept out of GitHub with a `.gitignore` list.
 
 ## The Spotify game (copy of the complete main game, 2026-10-27)
@@ -138,9 +141,15 @@ planner chat.
   when the player loads → reload after logging in). Anonymous, mobile or Safari → PREVIEW.
   Logged in → FULL only if its DRM check (EME/Widevine player create) succeeds, else PREVIEW.
   The embed never asks for Storage Access. So previews come from: (1) Firefox Total Cookie
-  Protection hiding the open.spotify.com login from the iframe (fix: shield icon → switch off
-  Enhanced Tracking Protection for the game's site; Mozilla's own advice), Chrome/Edge with
-  third-party cookies blocked, private windows; (2) DRM disabled ("Play DRM-controlled
+  Protection hiding the open.spotify.com login from the iframe. FIX THAT WORKED (user,
+  2026-12-13, website): click "Get Premium"/"Get Spotify" (or the song name) INSIDE the embed →
+  Spotify opens in a new window/app → full songs. This is Firefox's documented "opener
+  heuristic" (MDN Storage Access Policy): a popup opened from the iframe + user interaction
+  grants that third party storage access on this top-level site for 30 days, renewed on each
+  use. Per site: file:// and the github.io website need it separately (why the file worked
+  and the website didn't). Switching off Enhanced Tracking Protection for the site is the
+  fallback (Mozilla advice, not verified by the user). Chrome/Edge: third-party cookies
+  blocked or private windows; (2) DRM disabled ("Play DRM-controlled
   content"); (3) not Premium. quiz-spotify.js: quizSpotifyDrmCheck (widevine probe),
   quizSpotifyPreviewSteps (browser steps), media.isPreview (duration ≤ 35 s), and a red
   preview warning above the player (quizSpotifyPlayer(box, {previewNote:false}) turns it off).
