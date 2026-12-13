@@ -207,5 +207,7 @@ planner chat.
 - 2026-11-01: Answer-time checker = its own page that looks like the builder and has the lyric
   finder's tools (play window, nudge, word pop-up, verdicts, keys) + a lyric sheet that
   highlights the answer word so a click snaps to it. No automatic lyric/whisper search.
+- 2026-12-13: New look only on the TV board + start page (host console stays). Several looks
+  to choose from (host picks), incl. a Christmas one.
 - 2026-10-26: In the main quiz, clips start from the song's beginning anyway, so the ~0.1 s
   blip before a jump doesn't matter for clips (only the answer moment jumps).

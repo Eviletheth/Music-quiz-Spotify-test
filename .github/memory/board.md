@@ -138,6 +138,43 @@ I3 "Add a song" (Spotify link → plays; title/artist/answers typed; moments via
 I4 start page: "Play the built-in quiz" / "Make your own" / "Open a quiz file".
 Note: build H2 (checker) so it can later double as the "Add a song" moment finder.
 
+## Next up — V: look (BEING DECIDED — user asked 2026-12-13 for options so it doesn't look
+## "default vibe-coded")
+Today: navy/blue gradients + gold, Segoe UI system font, rounded cards with soft glows —
+the classic generated look. Guests only see the TV board (and the start page when shared).
+Options given:
+- V1 One clear theme + own font (S–M): pick an idea (record shop / 70s TV game show / neon
+  LED scoreboard / mixtape), one free font bundled in the folder (must work by double-click,
+  OFL licence = fine in a public project), new colours. Board + start page; host console
+  only gets the colours.
+- V2 TV-show moments on the board (M): tile flips open, answer reveal "stamps" in, scores
+  count up, countdown as a ring/bar, a "Time!" moment, turn change slides.
+- V3 Full redesign incl. host console (L): payoff S (only the host sees it).
+- Quick tells to remove (S, with any option): system font, gradient-on-gradient, the same
+  round corners everywhere, ▶ arrows, no logo/favicon.
+Recommended: V1 + V2 on the TV board, start page follows; host console colours only.
+DECIDED (user, 2026-12-13): new look on the TV board + start page ONLY, with several looks to
+choose from, incl. a CHRISTMAS one (seasonal, wanted now).
+Plan:
+- [ ] V1 Look switch — S–M. Host console gets a "Look" menu (Setup / Spotify panel); the TV
+  board changes at once (sent with the game state like everything else) and remembers it.
+  Today's look stays as "Classic". Start page uses the last chosen look. Each look = its own
+  colours, font (bundled in the folder, free licence) and background. Check: pick a look on
+  the host → the TV board changes within a second, also after a reload.
+- [ ] V2 Christmas look — M. Dark green + deep red + warm gold, gentle falling snow behind
+  the board, tiles like wrapped presents / ornaments, a festive font for headings. Snow must
+  stay light (old TV laptops) and stop if the computer asks for less motion. Check: on the
+  TV from the sofa, scores + countdown readable, snow doesn't distract.
+- [ ] V3 One year-round look — M. User picks: record shop / 70s game show / neon scoreboard /
+  mixtape.
+- [ ] V4 TV-show moments for all looks — M. Tile flips open, answer stamps in, scores count
+  up, countdown ring/bar + "Time!", turn change slides.
+- Quick tells (S) go in V1: logo wordmark, tab icon, no ▶ arrows.
+Order suggested: V1 + V2 now (before Christmas), then U2 / B3, then V3 / V4.
+Waiting on: OK for that order, party date, which year-round look.
+Scope flag raised (styling was off-objective before the party test). Waiting on: which
+theme, board-only or more, now or after U2/B3.
+
 ## Next up — older
 - [ ] E6 Songs whose Spotify version differs in length from our mp3 (answer words may be
   early/late) — check with H2 after H3. Confirmed wrong by the user (2026-11-01): Your Song,
