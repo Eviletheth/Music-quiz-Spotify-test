@@ -75,12 +75,28 @@
   ol { margin: 6px 0; padding-left: 22px; }
   footer { margin-top: 24px; color: var(--soft); font-size: 0.85rem; }
   footer p { margin: 4px 0; }
+  .lang-switch { float: right; display: flex; gap: 4px; position: relative; z-index: 3; }
+  .lang-switch button {
+    border: 1px solid var(--edge);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--soft);
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .lang-switch button.on { background: var(--gold); border-color: var(--gold); color: #1a1a1a; font-weight: 600; }
 </style>
 <link rel="stylesheet" href="looks.css" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f7c948'/%3E%3Cpath d='M26 44a6 6 0 1 1-4-5.7V16l20-4v22a6 6 0 1 1-4-5.7V19l-12 2.4z' fill='%230b1020'/%3E%3C/svg%3E" />
 </head>
 <body class="start-page">
 <main>
+  <div class="lang-switch" translate="no">
+    <button type="button" data-lang="en">English</button>
+    <button type="button" data-lang="no">Norsk</button>
+  </div>
   <h1>Musikk Quiz</h1>
   <p class="lead">A party music quiz for a TV: teams pick a category and points, the song plays from Spotify, and they name the answer. Three steps to get going.</p>
 
@@ -121,8 +137,24 @@
 <script src="spotify-links.js"></script>
 <script src="quiz-spotify.js"></script>
 <script src="quiz-looks.js"></script>
+<script src="quiz-lang.js"></script>
 <script>
   quizLookApply(quizLookSaved());
+  quizLangApply(quizLangSaved());
+  (function () {
+    const buttons = document.querySelectorAll('.lang-switch button');
+    function mark() {
+      buttons.forEach(function (b) { b.classList.toggle('on', b.dataset.lang === quizLang); });
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        quizLangSave(b.dataset.lang);
+        quizLangApply(b.dataset.lang);
+        mark();
+      });
+    });
+    mark();
+  })();
   (function () {
     const LISTEN_MS = 4000;
     const checkBtn = document.getElementById('checkBtn');

@@ -40,4 +40,5 @@ A party music quiz for a TV. Teams pick a category and a number of points, a son
 | `spotify-times.js` | Answer moments moved to fit Spotify's version of a song |
 | `looks.css`, `quiz-looks.js` | The looks for the TV board and start page (Classic, Christmas, Record shop, 70s game show, Neon scoreboard, Mixtape), picked under "Look on the TV" in the host console |
 | `fonts/` | Fonts for the looks, each with its licence file: Mountains of Christmas and Permanent Marker (Apache License 2.0), Bebas Neue, Shrikhand and Orbitron (SIL Open Font License) |
+| `quiz-lang.js` | English / Norsk for every page, picked under "Language" in the host console (or English / Norsk at the top of the start page). Song titles, artists and answers are never translated |
 | `.github/` | Planning notes and the Copilot planner used to build it |

@@ -265,6 +265,39 @@
     transition: none;
   }
 
+  /* The intro: for a couple of seconds the question stands alone, big, while
+     the song loads. Then it shrinks onto the normal question (endIntro) and
+     the points and the countdown come in. */
+  .clue-intro {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 4vh 5vw;
+    pointer-events: none;
+  }
+
+  .clue-box.intro .clue-intro,
+  .clue-box.intro-out .clue-intro { display: flex; }
+  .clue-box.intro .clue-intro { transition: opacity 0.3s ease 0.2s; }
+  .clue-box.zooming .clue-intro { opacity: 0; transition: none; }
+  .clue-box.intro .clue-inner { opacity: 0; transition: none; }
+
+  #clueBox .clue-intro .clue-question {
+    font-size: clamp(2.4rem, 8.5vw, 7.5rem);
+    transform-origin: center center;
+  }
+
+  .clue-box.intro-out .clue-points,
+  .clue-box.intro-out .clue-timer {
+    animation: clue-come-in 0.5s ease-out 0.3s backwards;
+  }
+
+  @keyframes clue-come-in {
+    from { opacity: 0; transform: translateY(26px); }
+  }
+
   .clue-meta {
     font-size: clamp(0.9rem, 2vw, 1.6rem);
     letter-spacing: 0.18em;
@@ -573,16 +606,16 @@
         <div class="clue-meta" id="clueMeta"></div>
         <div class="clue-title-ban" id="clueTitleBan">Title not allowed</div>
         <div class="clue-question" id="clueQuestion"></div>
-        <div class="timed-answer" id="timedAnswer"></div>
+        <div class="timed-answer" id="timedAnswer" translate="no"></div>
         <div class="reveal-box" id="revealBox">
           <div class="reveal-row">
             <span class="reveal-label">Song</span>
-            <span class="reveal-value" id="revealSong"></span>
+            <span class="reveal-value" id="revealSong" translate="no"></span>
             <span class="reveal-by" id="revealSongBy"></span>
           </div>
           <div class="reveal-row">
             <span class="reveal-label">Artist</span>
-            <span class="reveal-value" id="revealArtist"></span>
+            <span class="reveal-value" id="revealArtist" translate="no"></span>
             <span class="reveal-by" id="revealArtistBy"></span>
           </div>
         </div>
@@ -598,6 +631,7 @@
           </div>
         </div>
       </div>
+      <div class="clue-intro" aria-hidden="true"><div class="clue-question" id="clueIntro"></div></div>
     </div>
   </div>
 
@@ -617,8 +651,10 @@
   <script src="spotify-times.js"></script>
   <script src="quiz-core.js"></script>
   <script src="quiz-looks.js"></script>
+  <script src="quiz-lang.js"></script>
   <script>
     quizLookApply(quizLookSaved());
+    quizLangApply(quizLangSaved());
     const boardEl = document.getElementById('board');
     const scoreboardEl = document.getElementById('scoreboard');
     const waitingEl = document.getElementById('waiting');
@@ -627,6 +663,7 @@
     const clueMetaEl = document.getElementById('clueMeta');
     const clueTitleBanEl = document.getElementById('clueTitleBan');
     const clueQuestionEl = document.getElementById('clueQuestion');
+    const clueIntroEl = document.getElementById('clueIntro');
     const timedAnswerEl = document.getElementById('timedAnswer');
     const revealBoxEl = document.getElementById('revealBox');
     const revealSongEl = document.getElementById('revealSong');
@@ -761,6 +798,79 @@
       });
     }
 
+    /* "Which country is mentioned in the song?" in the chosen language
+       (quizQuestionParts in quiz-lang.js). Kept so a language switch can
+       redo the open question. */
+    let questionCategory = null;
+
+    function setQuestion(category) {
+      questionCategory = category;
+      const parts = quizQuestionParts(category);
+      clueQuestionEl.textContent = '';
+      const word = document.createElement('span');
+      word.className = 'cat-word';
+      word.textContent = parts.word;
+      clueQuestionEl.append(parts.before + ' ', word, ' ' + parts.after);
+      if (clueBoxEl.classList.contains('intro')) clueIntroEl.innerHTML = clueQuestionEl.innerHTML;
+    }
+
+    /* Plain text in the question box (bonus song number, trivia). */
+    function setQuestionText(text) {
+      questionCategory = null;
+      clueQuestionEl.textContent = text;
+    }
+
+    const INTRO_MS = 2000;
+    let introTimer = null;
+    let introOutTimer = null;
+
+    function beginIntro() {
+      cancelIntro();
+      clueIntroEl.innerHTML = clueQuestionEl.innerHTML;
+      clueBoxEl.classList.add('intro');
+    }
+
+    function scheduleIntroEnd(ms) {
+      if (!clueBoxEl.classList.contains('intro')) return;
+      clearTimeout(introTimer);
+      introTimer = setTimeout(endIntro, ms);
+    }
+
+    function cancelIntro() {
+      clearTimeout(introTimer);
+      clearTimeout(introOutTimer);
+      introTimer = introOutTimer = null;
+      clueBoxEl.classList.remove('intro', 'intro-out');
+      clueIntroEl.style.transition = '';
+      clueIntroEl.style.transform = '';
+      clueIntroEl.style.opacity = '';
+    }
+
+    /* The big question shrinks onto the normal one while that fades in. */
+    function endIntro() {
+      introTimer = null;
+      if (!clueBoxEl.classList.contains('intro')) return;
+      const from = clueIntroEl.getBoundingClientRect();
+      clueBoxEl.classList.remove('intro');
+      clueBoxEl.classList.add('intro-out');
+      const to = clueQuestionEl.getBoundingClientRect();
+      const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+      const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+      const scale = Math.min(to.width / from.width, to.height / from.height) || 1;
+
+      clueIntroEl.style.transition = 'transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.3s ease-in';
+      clueIntroEl.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
+      clueIntroEl.style.opacity = '0';
+
+      // "Title not allowed" pulses as it comes in, not unseen during the intro.
+      if (clueTitleBanEl.classList.contains('show')) {
+        clueTitleBanEl.classList.remove('show');
+        void clueTitleBanEl.offsetWidth;
+        clueTitleBanEl.classList.add('show');
+      }
+      introOutTimer = setTimeout(cancelIntro, 1000);
+    }
+
     function openClue(catIndex, rowIndex, animate) {
       const key = quizTileKey(catIndex, rowIndex);
       const category = QUIZ_CATEGORIES[catIndex];
@@ -772,8 +882,8 @@
 
       clueMetaEl.textContent = '';
       clueTitleBanEl.classList.toggle('show', !!(clue && clue.blocked && clue.blocked.length));
-      clueQuestionEl.innerHTML = 'What is the <span class="cat-word"></span>?';
-      clueQuestionEl.querySelector('.cat-word').textContent = category.name;
+      setQuestion(category.name);
+      if (animate) beginIntro();
       updateTimedAnswers(catIndex, rowIndex);
       cluePointsEl.textContent = quizPoints(rowIndex) + (quizPoints(rowIndex) === 1 ? ' point' : ' points');
 
@@ -860,10 +970,12 @@
           overlayEl.classList.add('lit');
           clueBoxEl.classList.remove('zooming');
         }, 20);
+        scheduleIntroEnd(550 + INTRO_MS);
       } else {
         clueBoxEl.classList.remove('zooming');
         overlayEl.classList.add('lit');
         if (tile) tile.classList.add('hidden-for-zoom');
+        scheduleIntroEnd(INTRO_MS);
       }
     }
 
@@ -1012,11 +1124,11 @@
       clueMetaEl.textContent = 'Bonus round';
       clueTitleBanEl.classList.toggle('show', !!(item.blocked && item.blocked.length));
       if (item.category) {
-        clueQuestionEl.innerHTML = 'What is the <span class="cat-word"></span>?';
-        clueQuestionEl.querySelector('.cat-word').textContent = item.category;
+        setQuestion(item.category);
       } else {
-        clueQuestionEl.textContent = 'Bonus song ' + (index + 1);
+        setQuestionText('Bonus song ' + (index + 1));
       }
+      beginIntro();
       updateBonusAnswers(index, state);
       cluePointsEl.textContent = bonusPointsLabel(state);
 
@@ -1025,6 +1137,7 @@
       clueBoxEl.style.transition = 'none';
       clueBoxEl.style.transform = 'none';
       overlayEl.classList.add('lit');
+      scheduleIntroEnd(INTRO_MS);
     }
 
     function bonusPointsLabel(state) {
@@ -1055,12 +1168,13 @@
 
     // result: null until settled, then { winner } with '' for nobody.
     function paintTriviaBox(trivia, shown, result) {
+      cancelIntro();
       clueBoxEl.classList.remove('free');
       clueBoxEl.classList.add('trivia');
       clueTitleBanEl.classList.remove('show');
       paintRevealBox(null, false);
       clueMetaEl.textContent = shown ? 'Bonus trivia question \u00B7 Free for all' : 'Free for all';
-      clueQuestionEl.textContent = shown ? trivia.question : 'Bonus trivia question';
+      setQuestionText(shown ? trivia.question : 'Bonus trivia question');
 
       timedAnswerEl.innerHTML = '';
       timedAnswerEl.style.setProperty('--answer-scale', '1');
@@ -1081,6 +1195,7 @@
       const key = openKey;
       const tile = key === QUIZ_DEMO_KEY ? demoTileEl : tileEls[key];
       openKey = null;
+      cancelIntro();
       // Closed before the tile finished opening: no box to shrink back.
       if (cancelOpening()) animate = false;
 
@@ -1251,8 +1366,8 @@
 
       clueMetaEl.textContent = QUIZ_DEMO_CLUE.category;
       clueTitleBanEl.classList.remove('show');
-      clueQuestionEl.innerHTML = 'What is the &ldquo;<span class="cat-word"></span>&rdquo;?';
-      clueQuestionEl.querySelector('.cat-word').textContent = QUIZ_DEMO_CLUE.category;
+      setQuestion(QUIZ_DEMO_CLUE.category);
+      if (animate) beginIntro();
       cluePointsEl.textContent = QUIZ_DEMO_CLUE.points + (QUIZ_DEMO_CLUE.points === 1 ? ' point' : ' points');
       updateDemoTimedAnswers(currentState);
 
@@ -1300,6 +1415,8 @@
     function render(state) {
       currentState = state;
       quizLookApply(state.look || quizLookSaved());
+      // A language switch redoes the open question in the new language.
+      if (quizLangApply(state.lang || quizLangSaved()) && questionCategory !== null) setQuestion(questionCategory);
       syncList(state);
       preloadBoardAudio(state);
       syncAudio(state);

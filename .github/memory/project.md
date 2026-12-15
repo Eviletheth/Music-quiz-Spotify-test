@@ -170,7 +170,28 @@ planner chat.
   text when it changes (else it wipes the parts). Per-tile tear/break shapes:
   quiz-looks.js quizTearShapes(seed) → custom properties (--tear-side/-corner, --rip-left/
   -right, --tear-top/-body, --break-disc/-shard, --shard-move) set by quizApplyTears() in
-  buildBoard (seed = tile key) and on the demo tile; looks.css uses var(--x, fixed fallback). Animations ignore "reduce motion"
+  buildBoard (seed = tile key) and on the demo tile; looks.css uses var(--x, fixed fallback).
+- Board question text (2026-12-15): setQuestion(category) in the board builds "Which/What
+  <word> is mentioned in the song?" (QUESTION_WORDS renames, QUESTION_WHAT = mass nouns).
+  Intro: beginIntro() copies the question into #clueIntro (big, absolute over the box) and
+  adds .intro (hides .clue-inner); zoomClueFrom/openBonus schedule endIntro after
+  (550 +) INTRO_MS 2000; endIntro shrinks #clueIntro onto #clueQuestion (FLIP) and adds
+  .intro-out (points + timer slide in); cancelIntro on close and in paintTriviaBox.
+  Category names in the built-in pool: Food, Country, Colour, Bodypart, Animal, City, Number,
+  Drink, Car, Name, Instrument, Drugs, Company, Swearword, Clothing, Band.
+- Language (2026-12-15): `quiz-lang.js` loaded by every page. Pages stay written in English;
+  in Norsk a MutationObserver swaps every text node + title/placeholder/aria-label (and
+  alert/confirm/prompt) through QUIZ_NO (exact, whitespace-collapsed) and QUIZ_NO_PATTERNS
+  (regex → function, may return null to pass); no match → split on " · ", " — ", ". " and
+  translate pieces. Remembers each node's English, so switching back works. Skip with
+  translate="no" (song/artist spans, reveal values, answer words). Find leftovers: set
+  quizT.misses = new Set() and run in Norsk. State: state.lang (commit()), storage key
+  `musikkQuizSpotify_lang`. Board question: quizQuestionParts(category) (QUIZ_QUESTION_NO has
+  gender: Hvilket land / Hvilken farge / Hva slags mat; unknown → "Hva slags"). Code that
+  compares its own text must compare quizT(...) too (host console 'Starting on Spotify…').
+- Test browser: a fresh browser profile has no saved game — open the host console and run
+  commit() in it once, then the board can be driven with QuizSync.write(). Node is not
+  installed on this PC. Animations ignore "reduce motion"
   on purpose: this PC reports it (Windows animation effects off), so respecting it hid them.
   Tile variety: one style per column via tile data-col (= column % 5, set in buildBoard);
   user found per-tile variety cluttered (2026-12-13).
@@ -234,5 +255,10 @@ planner chat.
 - 2026-12-13: New look only on the TV board + start page (host console stays). Several looks
   to choose from (host picks), incl. a Christmas one. Later same day: add the other four ideas
   too, and Christmas tiles = individual presents that unwrap when opened.
+- 2026-12-15: English AND Norwegian versions of everything (all pages incl. host console),
+  picked in the host console, default English. Content (songs, answers) stays as written.
+  (Replaces "English UI" for the app itself.)
+- 2026-12-15: Questions should read "Which/What X is mentioned in the song?" (grammatical),
+  with a ~2 s intro screen (question big, alone) before points + timer come in.
 - 2026-10-26: In the main quiz, clips start from the song's beginning anyway, so the ~0.1 s
   blip before a jump doesn't matter for clips (only the answer moment jumps).

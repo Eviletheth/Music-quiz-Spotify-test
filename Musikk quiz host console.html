@@ -937,7 +937,7 @@
         <span class="chip">Free for all</span>
         <span class="chip" id="demoTriviaPoints"></span>
       </div>
-      <div class="clue-song" id="demoTriviaQuestion"></div>
+      <div class="clue-song" id="demoTriviaQuestion" translate="no"></div>
       <div class="clue-answer">
         <div class="label">Answer</div>
         <div class="value" id="demoTriviaAnswer"></div>
@@ -978,6 +978,11 @@
       <span class="audio-label">Look on the TV</span>
       <select id="lookSelect" title="How the TV board and the start page look" style="font: inherit; background: #0d1428; color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px;"></select>
       <span class="audio-hint">Changes the TV board and the start page straight away.</span>
+    </div>
+    <div class="audio-bar">
+      <span class="audio-label">Language</span>
+      <select id="langSelect" title="Language on every page: this console, the TV board and the start page" style="font: inherit; background: #0d1428; color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px;"></select>
+      <span class="audio-hint">Song titles, artists and answers stay as they are.</span>
     </div>
   </details>
 
@@ -1081,8 +1086,8 @@
       <span class="chip" id="clueTime"></span>
       <span class="chip hidden" id="clueBlocked"></span>
     </div>
-    <div class="clue-song" id="clueSong"></div>
-    <div class="clue-artist" id="clueArtist"></div>
+    <div class="clue-song" id="clueSong" translate="no"></div>
+    <div class="clue-artist" id="clueArtist" translate="no"></div>
     <div class="clue-answer">
       <div class="label">Accepted answer</div>
       <div class="value" id="clueAnswer"></div>
@@ -1119,8 +1124,8 @@
       <span class="chip">Free for all</span>
       <span class="chip" id="triviaPointsChip"></span>
     </div>
-    <div class="clue-artist" id="triviaSong"></div>
-    <div class="clue-song" id="triviaQuestion"></div>
+    <div class="clue-artist" id="triviaSong" translate="no"></div>
+    <div class="clue-song" id="triviaQuestion" translate="no"></div>
     <div class="clue-answer">
       <div class="label">Answer</div>
       <div class="value" id="triviaAnswer"></div>
@@ -1161,8 +1166,8 @@
       <span class="chip" id="bonusPointsChip"></span>
       <span class="chip hidden" id="bonusBlocked"></span>
     </div>
-    <div class="clue-song" id="bonusSong"></div>
-    <div class="clue-artist" id="bonusArtist"></div>
+    <div class="clue-song" id="bonusSong" translate="no"></div>
+    <div class="clue-artist" id="bonusArtist" translate="no"></div>
     <div class="clue-answer">
       <div class="label">Accepted answer</div>
       <div class="value" id="bonusAnswer"></div>
@@ -1220,7 +1225,9 @@
   <script src="spotify-links.js"></script>
   <script src="quiz-spotify.js"></script>
   <script src="quiz-looks.js"></script>
+  <script src="quiz-lang.js"></script>
   <script>
+    quizLangApply(quizLangSaved());
     const setupPanel = document.getElementById('setupPanel');
     const setupNames = document.getElementById('setupNames');
     const teamCountInput = document.getElementById('teamCount');
@@ -1282,8 +1289,9 @@
     let renderedTeamIds = '';
 
     function commit() {
-      // Spotify copy: the TV board's look rides along with every update.
+      // Spotify copy: the TV board's look and language ride along with every update.
       state.look = quizLookSaved();
+      state.lang = quizLangSaved();
       QuizSync.write(state);
     }
 
@@ -1297,6 +1305,21 @@
     lookSelect.value = quizLookSaved();
     lookSelect.addEventListener('change', function () {
       quizLookSave(lookSelect.value);
+      commit();
+    });
+
+    const langSelect = document.getElementById('langSelect');
+    QUIZ_LANGS.forEach(function (lang) {
+      const option = document.createElement('option');
+      option.value = lang.id;
+      option.textContent = lang.name;
+      option.setAttribute('translate', 'no');
+      langSelect.appendChild(option);
+    });
+    langSelect.value = quizLangSaved();
+    langSelect.addEventListener('change', function () {
+      quizLangSave(langSelect.value);
+      quizLangApply(langSelect.value);
       commit();
     });
 
@@ -1506,8 +1529,8 @@
           cell.className = 'cell';
           cell.innerHTML =
             '<span class="pts">' + quizPoints(row) + ' p</span>' +
-            '<span class="song"></span>' +
-            '<span class="artist"></span>' +
+            '<span class="song" translate="no"></span>' +
+            '<span class="artist" translate="no"></span>' +
             '<span class="state"></span>';
           cell.querySelector('.song').textContent = clue.song;
           cell.querySelector('.artist').textContent = clue.artist;
@@ -4274,7 +4297,9 @@
     }
 
     player.addEventListener('playing', function () {
-      if (audioHint.textContent === 'Starting on Spotify\u2026') audioHint.textContent = currentClipLabel;
+      // The hint may show in Norwegian by now (quiz-lang.js).
+      const hint = audioHint.textContent;
+      if (hint === 'Starting on Spotify\u2026' || hint === quizT('Starting on Spotify\u2026')) audioHint.textContent = currentClipLabel;
       if (!countdownWaitsForSound) return;
       countdownWaitsForSound = false;
       if (state.timer && !state.timer.running && state.timer.remaining > 0) runCountdown(state.timer.remaining);
@@ -5163,8 +5188,8 @@
         cell.className = 'cell';
         cell.innerHTML =
           '<span class="pts"></span>' +
-          '<span class="song"></span>' +
-          '<span class="artist"></span>' +
+          '<span class="song" translate="no"></span>' +
+          '<span class="artist" translate="no"></span>' +
           '<span class="state"></span>';
         cell.querySelector('.pts').textContent = bonusLabel(item, index);
         cell.querySelector('.song').textContent = item.song;

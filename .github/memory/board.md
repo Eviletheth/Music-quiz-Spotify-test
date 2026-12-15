@@ -6,6 +6,26 @@ NOW: make it quiz-night ready on a shareable website (GitHub, public), then phon
 to buzz. Order (user, 2026-11-29: shareable + reliable first): F share-ready → H fixes → G/I.
 
 ## In progress
+- 2026-12-15 L1 (NOT committed — user checks first): English / Norsk on every page (start
+  page, host console incl. builder, TV board, answer-time checker). "Language" menu in the
+  host console's Board panel (default English), English | Norsk switch at the top of the
+  start page; sent to the TV with the game. TV question in Norwegian: "Hvilket land nevnes i
+  sangen?" / "Hvilken farge …" / "Hva slags mat …"; categories on the board in Norwegian
+  (Mat, Land, Farge …); numbers with comma. Song titles, artists, answers, lyrics, trivia stay
+  as written. Verified in VS Code's browser: console run-through in Norsk (start game,
+  tile, right/wrong/miss, bonus, example round, builder) — only song content left English;
+  TV board question + points + timer in Norsk; start page + checker in Norsk; switching back
+  to English restores every page; no page errors. Not checked: rare error messages (custom
+  quiz folder parse errors, builder save errors) — partly covered by patterns.
+- 2026-12-15 Q1 (NOT committed — user checks first): questions now "Which country is
+  mentioned in the song?" ("What" for food/clothing; Bodypart → body part, Swearword →
+  swear word, Drugs → drug) on tiles, bonus songs and the example round. Intro: the
+  question stands alone, big, for 2 s after the box opens (song loads meanwhile), then
+  shrinks into place while the points + countdown slide in; "Title not allowed" pulses as it
+  comes in. Song/countdown unchanged: the countdown still starts when Spotify really plays,
+  so if Spotify is quick the bar shows up already running. Verified in VS Code's browser
+  (all 16 categories' wording, intro frames in Classic + Christmas with a countdown, example
+  round, close cleans up), no page errors.
 - 2026-12-13 V3f (NOT committed): user saw Record shop + Mixtape red tiles without decor —
   only "missed" had it, red "wrong" tiles were plain. Now both red states get it (broken
   record / torn-off note top), missed fainter, like Christmas. Verified in VS Code's browser.

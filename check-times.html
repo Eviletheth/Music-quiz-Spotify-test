@@ -183,7 +183,7 @@
   <div id="title">Pick an answer word on the left</div>
   <div id="warn"></div>
 
-  <div id="screen"><div id="word"></div><div id="screenNote"></div></div>
+  <div id="screen"><div id="word" translate="no"></div><div id="screenNote"></div></div>
   <div id="bar"><div id="played"></div><div id="moment"></div></div>
   <div class="times"><span id="tFrom"></span><span id="pos"></span><span id="tTo"></span></div>
 
@@ -231,7 +231,9 @@
 <script src="quiz-core.js"></script>
 <script src="spotify-links.js"></script>
 <script src="quiz-spotify.js"></script>
+<script src="quiz-lang.js"></script>
 <script>
+quizLangApply(quizLangSaved());
 (function () {
   'use strict';
 
